@@ -1504,11 +1504,13 @@
   let uid = null, pausado = false;
 
   const val = (id) => document.getElementById(id).value.trim();
-  window.cloudAuth = {
-    login: () => signInWithEmailAndPassword(auth, val("authEmail"), val("authPass")).catch(e => alert(e.message)),
-    register: () => createUserWithEmailAndPassword(auth, val("authEmail"), val("authPass")).catch(e => alert(e.message))
-  };
-
+  
+window.cloudAuth = {
+  login: () => signInWithEmailAndPassword(auth, val("authEmail"), val("authPass"))
+    .catch(e => alert(e.code + ": " + e.message)),
+  register: () => createUserWithEmailAndPassword(auth, val("authEmail"), val("authPass"))
+    .catch(e => alert(e.code + ": " + e.message))
+};
   const guardarOriginal = window.saveState;
   window.saveState = function () {
     if (typeof guardarOriginal === "function") guardarOriginal();
