@@ -1473,5 +1473,67 @@
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
-        </script></body>
+        </script>
+    <div id="firebaseBar" style="position:fixed;bottom:12px;right:12px;z-index:9999;background:#0f172a;color:#fff;padding:10px 12px;border-radius:12px;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,.25)">
+  <div id="cloudStatus">Nube: desconectado</div>
+  <div style="display:flex;gap:6px;margin-top:6px">
+    <input id="authEmail" type="email" placeholder="correo" style="width:110px;color:#000;padding:4px;border-radius:6px">
+    <input id="authPass" type="password" placeholder="clave" style="width:80px;color:#000;padding:4px;border-radius:6px">
+    <button type="button" onclick="window.cloudAuth.login()" style="background:#2563eb;padding:4px 8px;border-radius:6px">Entrar</button>
+    <button type="button" onclick="window.cloudAuth.register()" style="background:#334155;padding:4px 8px;border-radius:6px">Crear</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyCv1asNP4KIfIMj8h-SJaMo8Zjv1sp85mw",
+    authDomain: "finanzas-pro-974c6.firebaseapp.com",
+    projectId: "finanzas-pro-974c6",
+    storageBucket: "finanzas-pro-974c6.firebasestorage.app",
+    messagingSenderId: "120904984445",
+    appId: "1:120904984445:web:94da5bb4094870af488e14",
+    measurementId: "G-S4JBRK1G5R"
+  });
+
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  let uid = null, pausado = false;
+
+  const val = (id) => document.getElementById(id).value.trim();
+  window.cloudAuth = {
+    login: () => signInWithEmailAndPassword(auth, val("authEmail"), val("authPass")).catch(e => alert(e.message)),
+    register: () => createUserWithEmailAndPassword(auth, val("authEmail"), val("authPass")).catch(e => alert(e.message))
+  };
+
+  const guardarOriginal = window.saveState;
+  window.saveState = function () {
+    if (typeof guardarOriginal === "function") guardarOriginal();
+    if (!uid || pausado || typeof state === "undefined") return;
+    setDoc(doc(db, "users", uid, "finance", "state"), { state, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+    uid = user ? user.uid : null;
+    document.getElementById("cloudStatus").textContent = user ? "Nube: " + user.email : "Nube: desconectado";
+    if (!user || typeof state === "undefined") return;
+    pausado = true;
+    try {
+      const ref = doc(db, "users", user.uid, "finance", "state");
+      const snap = await getDoc(ref);
+      if (snap.exists() && snap.data().state) {
+        Object.assign(state, snap.data().state);
+        if (typeof guardarOriginal === "function") guardarOriginal();
+        if (typeof renderAll === "function") renderAll();
+      } else {
+        await setDoc(ref, { state, updatedAt: Date.now() }, { merge: true });
+      }
+    } finally { pausado = false; }
+  });
+</script>
+</body>
+
 </html>
