@@ -477,6 +477,208 @@
             }
         }
 
+        /* ================= ANIMACIONES DE NEGOCIOS (INICIO Y DASHBOARD) ================= */
+        @keyframes bizFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes bizFloatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(4deg); }
+        }
+        @keyframes bizBarGrow {
+            0% { transform: scaleY(0.18); opacity: 0.45; }
+            45% { transform: scaleY(1); opacity: 1; }
+            75% { transform: scaleY(0.88); opacity: 0.95; }
+            100% { transform: scaleY(0.18); opacity: 0.45; }
+        }
+        @keyframes bizLineDraw {
+            0% { stroke-dashoffset: 180; opacity: 0.2; }
+            35%, 78% { stroke-dashoffset: 0; opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0; }
+        }
+        @keyframes bizPulseRing {
+            0% { transform: scale(0.88); opacity: 0.55; }
+            70%, 100% { transform: scale(1.38); opacity: 0; }
+        }
+        @keyframes bizShimmer {
+            0% { transform: translateX(-120%) skewX(-18deg); }
+            100% { transform: translateX(220%) skewX(-18deg); }
+        }
+        @keyframes bizGradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes slideContentIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes slideBarRise {
+            from { transform: scaleY(0.04); opacity: 0.3; }
+            to { transform: scaleY(1); opacity: 1; }
+        }
+        @keyframes badgeSoftPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
+        }
+        @keyframes orbDrift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(18px, -16px) scale(1.08); }
+        }
+        @keyframes kpiEnter {
+            from { opacity: 0; transform: translateY(14px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .biz-hero-anim {
+            position: relative;
+            width: 112px;
+            height: 76px;
+            margin: 0 auto;
+        }
+        .biz-bar {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            animation: bizBarGrow 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+        }
+        .biz-bar-1 { animation-delay: 0s; }
+        .biz-bar-2 { animation-delay: 0.18s; }
+        .biz-bar-3 { animation-delay: 0.36s; }
+        .biz-bar-4 { animation-delay: 0.54s; }
+        .biz-trend-line {
+            stroke-dasharray: 180;
+            stroke-dashoffset: 180;
+            animation: bizLineDraw 3.4s ease-in-out infinite;
+        }
+        .biz-float {
+            animation: bizFloat 3.6s ease-in-out infinite;
+        }
+        .biz-float-slow {
+            animation: bizFloatSlow 4.2s ease-in-out infinite;
+        }
+        .biz-pulse-ring {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: bizPulseRing 2.6s ease-out infinite;
+        }
+        .biz-auth-card {
+            animation: hubReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .anim-kpi-in {
+            animation: kpiEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .kpi-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+        }
+        @media (hover: hover) {
+            .kpi-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 14px 28px -14px rgba(15, 23, 42, 0.28);
+            }
+            .kpi-card:hover .kpi-icon {
+                transform: scale(1.12) rotate(-4deg);
+            }
+            .qa-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px -10px rgba(15, 23, 42, 0.25);
+            }
+            .qa-btn:hover i {
+                transform: scale(1.15);
+            }
+        }
+        .kpi-icon, .qa-btn i {
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .kpi-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+            transform: translateX(-120%) skewX(-18deg);
+            animation: bizShimmer 4.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .anim-badge-pulse {
+            animation: badgeSoftPulse 2s ease-in-out infinite;
+        }
+        .story-banner {
+            background: linear-gradient(120deg, rgb(var(--brand-700-rgb)), rgb(var(--brand-900-rgb)), #0f172a, rgb(var(--brand-600-rgb)));
+            background-size: 260% 260%;
+            animation: bizGradientShift 10s ease infinite;
+            position: relative;
+            overflow: hidden;
+        }
+        .story-banner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 35%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent);
+            animation: bizShimmer 5.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* ================= PRESENTACIÓN / VIDEO DIAPOSITIVA ================= */
+        .slideshow-bg {
+            background: linear-gradient(135deg, #020617 0%, #0f172a 32%, rgb(var(--brand-900-rgb)) 68%, #020617 100%);
+            background-size: 280% 280%;
+            animation: bizGradientShift 14s ease infinite;
+        }
+        .slideshow-orb {
+            animation: orbDrift 8s ease-in-out infinite;
+        }
+        .slideshow-orb-alt {
+            animation: orbDrift 11s ease-in-out infinite reverse;
+        }
+        .slide-enter {
+            animation: slideContentIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .slide-bar-fill {
+            transform-origin: bottom center;
+            animation: slideBarRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .slide-progress-track {
+            height: 3px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+        .slide-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #38bdf8, #ffffff);
+            transition: width 0.08s linear;
+        }
+        .rate-mini-card {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        @media (hover: hover) {
+            .rate-mini-card:hover {
+                transform: translateY(-2px);
+                border-color: rgb(var(--brand-500-rgb) / 0.45);
+            }
+        }
+        .hub-card-animated {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+        }
+        @media (hover: hover) {
+            .hub-card-animated:hover {
+                transform: translateY(-2px) scale(1.01);
+                box-shadow: 0 20px 35px -18px rgba(0, 0, 0, 0.55);
+            }
+        }
+
         /* Respeta preferencia del sistema de movimiento reducido */
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
@@ -491,11 +693,47 @@
 
     <!-- ================= PANTALLA PREVIA DE INICIO DE SESIÓN ================= -->
     <div id="authGate" class="fixed inset-0 z-50 bg-slate-950 text-white flex items-center justify-center p-4 overflow-y-auto">
-        <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
-            <div class="text-center space-y-1">
-                <img src="./icon-192.png?v=2" alt="Logo" class="w-16 h-16 mx-auto rounded-2xl object-cover shadow-lg ring-1 ring-white/10">
+        <div class="biz-auth-card w-full max-w-sm bg-slate-900/95 backdrop-blur border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="text-center space-y-1.5">
+                <!-- Pequeña animación de negocios (gráfico de crecimiento en vivo) -->
+                <div class="biz-hero-anim" aria-hidden="true">
+                    <svg viewBox="0 0 120 78" class="w-full h-full overflow-visible">
+                        <defs>
+                            <linearGradient id="bizBarGradAuth" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="100%" stop-color="#2563eb"/>
+                            </linearGradient>
+                            <linearGradient id="bizLineGradAuth" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#34d399"/>
+                                <stop offset="100%" stop-color="#fbbf24"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Línea base -->
+                        <line x1="14" y1="64" x2="106" y2="64" stroke="rgba(148,163,184,0.35)" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Barras de crecimiento -->
+                        <rect class="biz-bar biz-bar-1" x="20" y="44" width="12" height="20" rx="3.5" fill="url(#bizBarGradAuth)" opacity="0.72"/>
+                        <rect class="biz-bar biz-bar-2" x="40" y="34" width="12" height="30" rx="3.5" fill="url(#bizBarGradAuth)" opacity="0.82"/>
+                        <rect class="biz-bar biz-bar-3" x="60" y="25" width="12" height="39" rx="3.5" fill="url(#bizBarGradAuth)" opacity="0.92"/>
+                        <rect class="biz-bar biz-bar-4" x="80" y="14" width="12" height="50" rx="3.5" fill="url(#bizBarGradAuth)"/>
+                        <!-- Línea de tendencia -->
+                        <path class="biz-trend-line" d="M22 42 L44 31 L66 23 L88 11" fill="none" stroke="url(#bizLineGradAuth)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Pulso en la cima -->
+                        <circle class="biz-pulse-ring" cx="88" cy="11" r="6" fill="rgba(52,211,153,0.4)"/>
+                        <circle cx="88" cy="11" r="3.4" fill="#34d399" stroke="#0f172a" stroke-width="1.5"/>
+                        <!-- Moneda flotante -->
+                        <g class="biz-float">
+                            <circle cx="20" cy="18" r="8" fill="#fbbf24" opacity="0.95"/>
+                            <text x="20" y="21.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">$</text>
+                        </g>
+                        <!-- Sparkle -->
+                        <g class="biz-float-slow" transform="translate(101, 28)">
+                            <path d="M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4 Z" fill="#38bdf8" opacity="0.9"/>
+                        </g>
+                    </svg>
+                </div>
+                <img src="./icon-192.png?v=2" alt="Logo" class="w-12 h-12 mx-auto rounded-2xl object-cover shadow-lg ring-1 ring-white/10 -mt-1">
                 <h2 id="authBusinessTitle" class="text-lg font-extrabold leading-tight">Gestión Financiera Pro</h2>
-                <p id="gateStatus" class="text-xs text-slate-400">Inicia sesión para sincronizar tu negocio en la nube</p>
+                <p id="gateStatus" class="text-xs text-slate-400">Verificando sesión…</p>
             </div>
 
             <!-- Aviso de error o estado detallado -->
@@ -519,9 +757,14 @@
                 <div class="flex-grow border-t border-slate-800"></div>
             </div>
 
-            <form class="space-y-2.5" onsubmit="event.preventDefault(); window.cloudAuth.login();">
-                <input id="authEmail" type="email" value="Evilickyt@gmail.com" autocomplete="email" placeholder="Correo electrónico" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <input id="authPass" type="password" autocomplete="current-password" placeholder="Contraseña (mín. 6 caracteres)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <form class="space-y-2.5" onsubmit="event.preventDefault(); window.cloudAuth.login();" autocomplete="on">
+                <input id="authEmail" name="email" type="email" inputmode="email" value="" autocomplete="email" placeholder="Correo electrónico (ej. tu@correo.com)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <div class="relative">
+                    <input id="authPass" name="password" type="password" autocomplete="current-password" placeholder="Contraseña (mín. 6 caracteres)" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-3 pr-10 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <button type="button" onclick="window.cloudAuth.togglePassword()" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-white flex items-center justify-center" title="Mostrar u ocultar contraseña" aria-label="Mostrar u ocultar contraseña">
+                        <i id="authPassToggleIcon" class="fa-solid fa-eye text-xs"></i>
+                    </button>
+                </div>
                 <div class="grid grid-cols-2 gap-2 pt-1">
                     <button id="btnLogin" type="submit" class="bg-brand-600 hover:bg-brand-700 disabled:opacity-60 font-bold text-xs py-2.5 rounded-xl transition">Entrar</button>
                     <button id="btnRegister" type="button" onclick="window.cloudAuth.register()" class="bg-slate-700 hover:bg-slate-600 disabled:opacity-60 font-bold text-xs py-2.5 rounded-xl transition">Crear cuenta</button>
@@ -543,17 +786,47 @@
     <div id="modeHub" class="fixed inset-0 z-[45] bg-slate-950 text-white flex items-center justify-center p-4 overflow-y-auto">
         <div class="w-full max-w-md space-y-5 py-4">
             <div class="text-center space-y-2">
-                <img src="./icon-192.png?v=2" alt="Logo" class="w-16 h-16 mx-auto rounded-2xl object-cover shadow-lg ring-1 ring-white/15">
+                <!-- Pequeña animación de negocios en la pantalla de inicio -->
+                <div class="biz-hero-anim" aria-hidden="true">
+                    <svg viewBox="0 0 120 78" class="w-full h-full overflow-visible">
+                        <defs>
+                            <linearGradient id="bizBarGradHub" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#34d399"/>
+                                <stop offset="100%" stop-color="#2563eb"/>
+                            </linearGradient>
+                            <linearGradient id="bizLineGradHub" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="100%" stop-color="#fbbf24"/>
+                            </linearGradient>
+                        </defs>
+                        <line x1="14" y1="64" x2="106" y2="64" stroke="rgba(148,163,184,0.35)" stroke-width="2" stroke-linecap="round"/>
+                        <rect class="biz-bar biz-bar-1" x="20" y="42" width="12" height="22" rx="3.5" fill="url(#bizBarGradHub)" opacity="0.72"/>
+                        <rect class="biz-bar biz-bar-2" x="40" y="33" width="12" height="31" rx="3.5" fill="url(#bizBarGradHub)" opacity="0.82"/>
+                        <rect class="biz-bar biz-bar-3" x="60" y="23" width="12" height="41" rx="3.5" fill="url(#bizBarGradHub)" opacity="0.92"/>
+                        <rect class="biz-bar biz-bar-4" x="80" y="13" width="12" height="51" rx="3.5" fill="url(#bizBarGradHub)"/>
+                        <path class="biz-trend-line" d="M22 40 L44 30 L66 21 L88 10" fill="none" stroke="url(#bizLineGradHub)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle class="biz-pulse-ring" cx="88" cy="10" r="6" fill="rgba(251,191,36,0.42)"/>
+                        <circle cx="88" cy="10" r="3.4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+                        <g class="biz-float">
+                            <circle cx="20" cy="18" r="8" fill="#fbbf24" opacity="0.95"/>
+                            <text x="20" y="21.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">$</text>
+                        </g>
+                        <g class="biz-float-slow" transform="translate(102, 29)">
+                            <path d="M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4 Z" fill="#34d399" opacity="0.9"/>
+                        </g>
+                    </svg>
+                </div>
+                <img src="./icon-192.png?v=2" alt="Logo" class="w-12 h-12 mx-auto rounded-2xl object-cover shadow-lg ring-1 ring-white/15 -mt-1">
                 <h2 id="hubBusinessTitle" class="text-xl font-extrabold tracking-tight leading-tight">Gestión Financiera Pro</h2>
                 <p class="text-xs text-slate-400">Elige qué área quieres abrir ahora</p>
             </div>
 
             <div class="grid grid-cols-1 gap-3">
                 <!-- Acceso 1: Mi Negocio -->
-                <button type="button" onclick="enterMode('negocio')" class="group text-left bg-gradient-to-br from-brand-700/90 to-brand-900 border border-brand-500/40 hover:border-brand-400 rounded-3xl p-5 shadow-xl transition active:scale-[0.99]">
+                <button type="button" onclick="enterMode('negocio')" class="hub-card-animated group text-left bg-gradient-to-br from-brand-700/90 to-brand-900 border border-brand-500/40 hover:border-brand-400 rounded-3xl p-5 shadow-xl transition active:scale-[0.99]">
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-xl shrink-0">
+                            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-xl shrink-0 transition group-hover:scale-110">
                                 <i class="fa-solid fa-store"></i>
                             </div>
                             <div class="min-w-0">
@@ -561,7 +834,7 @@
                                 <p class="text-[11px] text-brand-100 mt-0.5">Inventario, ventas, caja, clientes y deudores</p>
                             </div>
                         </div>
-                        <span class="w-8 h-8 rounded-full bg-white/10 group-hover:bg-white/20 flex items-center justify-center shrink-0 transition">
+                        <span class="w-8 h-8 rounded-full bg-white/10 group-hover:bg-white/20 flex items-center justify-center shrink-0 transition group-hover:translate-x-0.5">
                             <i class="fa-solid fa-arrow-right text-xs"></i>
                         </span>
                     </div>
@@ -578,7 +851,7 @@
                 </button>
 
                 <!-- Acceso 2: Gastos Personales -->
-                <button type="button" onclick="enterMode('personal')" class="group text-left bg-gradient-to-br from-emerald-700/90 to-teal-900 border border-emerald-500/40 hover:border-emerald-400 rounded-3xl p-5 shadow-xl transition active:scale-[0.99]">
+                <button type="button" onclick="enterMode('personal')" class="hub-card-animated group text-left bg-gradient-to-br from-emerald-700/90 to-teal-900 border border-emerald-500/40 hover:border-emerald-400 rounded-3xl p-5 shadow-xl transition active:scale-[0.99]">
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-xl shrink-0">
@@ -746,15 +1019,15 @@
             <!-- Resumen de las 3 Tasas -->
             <div class="space-y-1.5">
                 <div class="grid grid-cols-3 gap-2 sm:gap-3">
-                    <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm">
+                    <div class="rate-mini-card anim-kpi-in bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm" style="animation-delay:0ms">
                         <p class="text-[10px] font-bold text-slate-400 uppercase">BCV Oficial</p>
                         <p id="dashRateBcv" class="text-xs sm:text-sm font-extrabold text-brand-700 mt-0.5">Bs 0,00</p>
                     </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm">
+                    <div class="rate-mini-card anim-kpi-in bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm" style="animation-delay:55ms">
                         <p class="text-[10px] font-bold text-slate-400 uppercase">Binance USDT</p>
                         <p id="dashRateUsdt" class="text-xs sm:text-sm font-extrabold text-amber-600 mt-0.5">Bs 0,00</p>
                     </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm">
+                    <div class="rate-mini-card anim-kpi-in bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm" style="animation-delay:110ms">
                         <p class="text-[10px] font-bold text-slate-400 uppercase">Euro BCV</p>
                         <p id="dashRateEuro" class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-0.5">Bs 0,00</p>
                     </div>
@@ -771,6 +1044,29 @@
                 </div>
             </div>
 
+            <!-- Banner Interactivo: Video Diapositiva y Resumen de la Semana -->
+            <button type="button" onclick="openBusinessSlideshow()" class="story-banner anim-kpi-in w-full text-left text-white rounded-2xl p-4 sm:p-5 shadow-lg hover:shadow-xl transition active:scale-[0.99] group" style="animation-delay:120ms">
+                <div class="relative z-10 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 ring-1 ring-white/25 transition group-hover:scale-110">
+                            <i class="fa-solid fa-circle-play text-2xl text-amber-300"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded-full">Resumen Semanal</span>
+                                <span id="dashWeekBadge" class="text-[11px] font-bold text-brand-100">Últimos 7 días</span>
+                            </div>
+                            <h2 class="text-sm sm:text-base font-extrabold leading-tight mt-1">Ver presentación animada de tu negocio</h2>
+                            <p id="dashWeekPreview" class="text-[11px] text-white/80 mt-0.5 truncate">Diapositivas con ventas, ganancia, inventario y cobros de la semana</p>
+                        </div>
+                    </div>
+                    <span class="hidden sm:flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/20 px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0 transition">
+                        <span>Reproducir</span>
+                        <i class="fa-solid fa-arrow-right text-[10px] transition group-hover:translate-x-0.5"></i>
+                    </span>
+                </div>
+            </button>
+
             <!-- Tarjetas KPI Principales -->
             <!-- Recordatorio discreto de respaldo -->
             <div id="backupReminderBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs text-amber-900">
@@ -783,10 +1079,10 @@
 
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <!-- Total Ventas -->
-                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                <div class="kpi-card anim-kpi-in bg-white border border-slate-200 rounded-2xl p-4 shadow-sm" style="animation-delay:140ms">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[11px] font-bold text-slate-500 uppercase">Ventas Totales</span>
-                        <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-sm">
+                        <span class="kpi-icon w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-sm">
                             <i class="fa-solid fa-bag-shopping"></i>
                         </span>
                     </div>
@@ -795,10 +1091,10 @@
                 </div>
 
                 <!-- Ganancia Neta Real -->
-                <div class="bg-gradient-to-br from-brand-700 to-brand-900 text-white rounded-2xl p-4 shadow-sm">
+                <div class="kpi-card kpi-shimmer anim-kpi-in bg-gradient-to-br from-brand-700 to-brand-900 text-white rounded-2xl p-4 shadow-sm" style="animation-delay:195ms">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[11px] font-bold text-brand-100 uppercase">Ganancia Real</span>
-                        <span class="w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center text-sm">
+                        <span class="kpi-icon w-8 h-8 rounded-xl bg-white/15 text-white flex items-center justify-center text-sm">
                             <i class="fa-solid fa-arrow-trend-up"></i>
                         </span>
                     </div>
@@ -807,10 +1103,10 @@
                 </div>
 
                 <!-- Por Cobrar (Deudores) -->
-                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                <div class="kpi-card anim-kpi-in bg-white border border-slate-200 rounded-2xl p-4 shadow-sm" style="animation-delay:250ms">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[11px] font-bold text-slate-500 uppercase">Por Cobrar</span>
-                        <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm">
+                        <span class="kpi-icon w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm">
                             <i class="fa-solid fa-clock"></i>
                         </span>
                     </div>
@@ -819,10 +1115,10 @@
                 </div>
 
                 <!-- Flujo de Caja Neto -->
-                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                <div class="kpi-card anim-kpi-in bg-white border border-slate-200 rounded-2xl p-4 shadow-sm" style="animation-delay:305ms">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[11px] font-bold text-slate-500 uppercase">Flujo de Caja</span>
-                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
+                        <span class="kpi-icon w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">
                             <i class="fa-solid fa-wallet"></i>
                         </span>
                     </div>
@@ -833,7 +1129,7 @@
 
             <!-- Recordatorios de Cobro de Hoy y Vencidos -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm anim-kpi-in" style="animation-delay:280ms">
                     <div class="flex items-center justify-between mb-3">
                         <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                             <i class="fa-solid fa-bell text-rose-500"></i> Recordatorios de Cobro
@@ -847,22 +1143,22 @@
 
                 <!-- Acciones Rápidas y Stock Bajo -->
                 <div class="lg:col-span-5 space-y-4">
-                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm anim-kpi-in" style="animation-delay:330ms">
                         <h2 class="text-sm font-extrabold text-slate-900 mb-3">Acciones Rápidas</h2>
                         <div class="grid grid-cols-2 gap-2.5">
-                            <button onclick="openSaleModal()" class="bg-brand-600 hover:bg-brand-700 text-white rounded-xl p-3 text-left transition shadow-sm">
+                            <button onclick="openSaleModal()" class="qa-btn bg-brand-600 hover:bg-brand-700 text-white rounded-xl p-3 text-left transition shadow-sm">
                                 <i class="fa-solid fa-cart-plus text-base mb-1.5 block"></i>
                                 <span class="text-xs font-bold block">Registrar Venta</span>
                             </button>
-                            <button onclick="openProductModal()" class="bg-slate-900 hover:bg-slate-800 text-white rounded-xl p-3 text-left transition shadow-sm">
+                            <button onclick="openProductModal()" class="qa-btn bg-slate-900 hover:bg-slate-800 text-white rounded-xl p-3 text-left transition shadow-sm">
                                 <i class="fa-solid fa-box text-base mb-1.5 block"></i>
                                 <span class="text-xs font-bold block">Nuevo Producto</span>
                             </button>
-                            <button onclick="openMovementModal('salida')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl p-3 text-left transition">
+                            <button onclick="openMovementModal('salida')" class="qa-btn bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl p-3 text-left transition">
                                 <i class="fa-solid fa-arrow-up-from-bracket text-base mb-1.5 block"></i>
                                 <span class="text-xs font-bold block">Gasto / Salida</span>
                             </button>
-                            <button onclick="openDebtorModal()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl p-3 text-left transition">
+                            <button onclick="openDebtorModal()" class="qa-btn bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl p-3 text-left transition">
                                 <i class="fa-solid fa-user-plus text-base mb-1.5 block"></i>
                                 <span class="text-xs font-bold block">Nuevo Deudor</span>
                             </button>
@@ -2580,9 +2876,34 @@
             const badgeCount = dueReminders.length;
             ['desktopDueBadge', 'mobileDueBadge'].forEach(id => {
                 const el = document.getElementById(id);
-                if (badgeCount > 0) { el.textContent = badgeCount; el.classList.remove('hidden'); }
-                else { el.classList.add('hidden'); }
+                if (badgeCount > 0) {
+                    el.textContent = badgeCount;
+                    el.classList.remove('hidden');
+                    el.classList.add('anim-badge-pulse');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('anim-badge-pulse');
+                }
             });
+
+            // Vista previa del resumen semanal en el banner de diapositivas
+            const weekStart = addDaysStr(today, -6);
+            let wkSales = 0, wkProfit = 0, wkCount = 0;
+            state.movements.forEach(m => {
+                if (m.date && m.date >= weekStart && m.date <= today && m.type === 'venta') {
+                    wkSales += Number(m.amount || 0);
+                    wkProfit += Number(m.profit || 0);
+                    wkCount += 1;
+                }
+            });
+            const wkBadge = document.getElementById('dashWeekBadge');
+            const wkPreview = document.getElementById('dashWeekPreview');
+            if (wkBadge) wkBadge.textContent = `${formatDateES(weekStart).slice(0, 5)} – ${formatDateES(today).slice(0, 5)}`;
+            if (wkPreview) {
+                wkPreview.textContent = wkCount > 0
+                    ? `Esta semana: ${fmtUSD(wkSales)} en ${wkCount} venta(s) · Ganancia ${fmtUSD(wkProfit)}`
+                    : 'Diapositivas con ventas, ganancia, inventario y cobros de la semana';
+            }
 
             const remEl = document.getElementById('dashRemindersList');
             remEl.innerHTML = dueReminders.length === 0
@@ -2615,9 +2936,9 @@
             const lowEl = document.getElementById('dashLowStockList');
             lowEl.innerHTML = lowStock.length === 0
                 ? `<p class="text-xs text-slate-400">Todo el inventario tiene buen stock.</p>`
-                : lowStock.map(p => `
-                    <div class="flex items-center justify-between text-xs bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2">
-                        <span class="font-bold text-slate-800 truncate">${p.name}</span>
+                : lowStock.map((p, idx) => `
+                    <div class="anim-card-in flex items-center justify-between text-xs bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2" style="animation-delay:${Math.min(idx * 40, 240)}ms">
+                        <span class="font-bold text-slate-800 truncate">${escapeHTML(p.name)}</span>
                         <span class="font-extrabold text-amber-700 shrink-0">${p.stock} und</span>
                     </div>
                 `).join('');
@@ -4725,6 +5046,579 @@
         }
     </script>
 
+    <!-- ================= PRESENTACIÓN / VIDEO DIAPOSITIVA (RESUMEN SEMANAL) ================= -->
+    <div id="businessSlideshowModal" class="hidden fixed inset-0 z-[70] slideshow-bg text-white flex flex-col justify-between overflow-hidden select-none" role="dialog" aria-modal="true" aria-label="Presentación y resumen semanal del negocio">
+        <!-- Orbes decorativos animados -->
+        <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+            <div class="slideshow-orb absolute -top-24 -left-24 w-72 h-72 rounded-full bg-brand-500/20 blur-3xl"></div>
+            <div class="slideshow-orb-alt absolute -bottom-28 -right-24 w-80 h-80 rounded-full bg-emerald-500/15 blur-3xl"></div>
+            <div class="slideshow-orb absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-amber-400/5 blur-3xl"></div>
+        </div>
+
+        <!-- Barra superior: progreso tipo historias + controles -->
+        <div class="relative z-10 w-full max-w-2xl mx-auto px-4 pt-4 pb-2 space-y-3">
+            <div id="slideshowProgressBars" class="grid grid-cols-6 gap-1.5"></div>
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img src="./icon-192.png?v=2" alt="Logo" class="w-8 h-8 rounded-xl object-cover ring-1 ring-white/20 shrink-0">
+                    <div class="min-w-0">
+                        <p id="ssHeaderBizName" class="text-xs font-extrabold text-white truncate">Mi Negocio</p>
+                        <p id="ssHeaderMeta" class="text-[10px] text-white/65 truncate">Diapositiva 1 de 6 · Resumen semanal</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="ssPlayPauseBtn" onclick="toggleSlideshowPlay()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-xs transition" title="Pausar o reanudar (Espacio)">
+                        <i id="ssPlayPauseIcon" class="fa-solid fa-pause"></i>
+                    </button>
+                    <button type="button" onclick="restartBusinessSlideshow()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-xs transition" title="Reiniciar presentación">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                    <button type="button" onclick="closeBusinessSlideshow()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/80 border border-white/15 flex items-center justify-center text-sm transition" title="Cerrar (Esc)">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Escenario principal de la diapositiva -->
+        <div id="slideshowStage" class="relative z-10 flex-1 flex items-center justify-center w-full max-w-2xl mx-auto px-4 py-3 overflow-y-auto"></div>
+
+        <!-- Navegación inferior -->
+        <div class="relative z-10 w-full max-w-2xl mx-auto px-4 pb-5 pt-2">
+            <div class="flex items-center justify-between gap-3">
+                <button type="button" onclick="prevBusinessSlide()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                    <span>Anterior</span>
+                </button>
+                <div class="flex items-center gap-1.5" id="ssDots"></div>
+                <button type="button" onclick="nextBusinessSlide()" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-extrabold flex items-center gap-1.5 shadow-lg transition">
+                    <span id="ssNextLabel">Siguiente</span>
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ================= PRESENTACIÓN / VIDEO DIAPOSITIVA DEL NEGOCIO ================= */
+        const SLIDE_DURATION_MS = 6000;
+        const SLIDE_COUNT = 6;
+        let ssIndex = 0;
+        let ssPlaying = true;
+        let ssProgress = 0;
+        let ssTimer = null;
+        let ssLastTick = 0;
+        let ssTouchStartX = 0;
+        let ssDataCache = null;
+
+        function computeBusinessSlideshowData() {
+            const today = getTodayStr();
+            const weekStart = addDaysStr(today, -6);
+
+            let totalSales = 0, totalProfit = 0, cashIn = 0, cashOut = 0;
+            let weekSales = 0, weekProfit = 0, weekIn = 0, weekOut = 0, weekSaleCount = 0;
+            const dailyMap = {};
+            const dayLabels = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            const days = [];
+            for (let i = 6; i >= 0; i--) {
+                const ds = addDaysStr(today, -i);
+                const [y, m, d] = ds.split('-').map(Number);
+                const dt = new Date(y, m - 1, d);
+                const entry = { date: ds, label: dayLabels[dt.getDay()], dayNum: String(d).padStart(2, '0'), sales: 0, profit: 0 };
+                dailyMap[ds] = entry;
+                days.push(entry);
+            }
+
+            const conceptTotals = {};
+            (state.movements || []).forEach(m => {
+                const amt = Number(m.amount || 0);
+                const prof = Number(m.profit || 0);
+                const inWeek = m.date && m.date >= weekStart && m.date <= today;
+
+                if (m.type === 'venta') {
+                    totalSales += amt;
+                    totalProfit += prof;
+                    cashIn += amt;
+                    if (inWeek) {
+                        weekSales += amt;
+                        weekProfit += prof;
+                        weekIn += amt;
+                        weekSaleCount += 1;
+                        if (dailyMap[m.date]) {
+                            dailyMap[m.date].sales += amt;
+                            dailyMap[m.date].profit += prof;
+                        }
+                        const key = (m.concept || 'Venta general').replace(/^Venta:\s*/i, '').trim();
+                        conceptTotals[key] = (conceptTotals[key] || 0) + amt;
+                    }
+                } else if (m.type === 'entrada') {
+                    cashIn += amt;
+                    if (inWeek) weekIn += amt;
+                } else if (m.type === 'salida') {
+                    cashOut += amt;
+                    if (inWeek) weekOut += amt;
+                }
+            });
+
+            const topConcepts = Object.entries(conceptTotals)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 4)
+                .map(([name, amount]) => ({ name, amount }));
+
+            const products = Array.isArray(state.products) ? state.products : [];
+            let totalUnits = 0, invValueSale = 0, invValueCost = 0;
+            const lowStock = [];
+            products.forEach(p => {
+                const st = Math.max(0, Number(p.stock || 0));
+                totalUnits += st;
+                invValueSale += st * Number(p.price || 0);
+                invValueCost += st * Number(p.cost || 0);
+                if (st <= 3) lowStock.push(p);
+            });
+
+            let receivable = 0, pendingInst = 0, overdueInst = 0, dueTodayInst = 0;
+            const upcoming = [];
+            const nextWeek = addDaysStr(today, 7);
+            (state.debtors || []).forEach(d => {
+                (d.installments || []).forEach(inst => {
+                    if (!inst.paid) {
+                        const amt = Number(inst.amount || 0);
+                        receivable += amt;
+                        pendingInst += 1;
+                        if (inst.dueDate < today) overdueInst += 1;
+                        else if (inst.dueDate === today) dueTodayInst += 1;
+                        if (inst.dueDate <= nextWeek) {
+                            upcoming.push({ debtor: d.name, num: inst.num, amount: amt, dueDate: inst.dueDate, isOverdue: inst.dueDate < today });
+                        }
+                    }
+                });
+            });
+            upcoming.sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+
+            const maxDaySales = Math.max(...days.map(d => d.sales), 1);
+            const marginPct = totalSales > 0 ? (totalProfit / totalSales) * 100 : 0;
+            const weekSharePct = totalSales > 0 ? Math.min(100, (weekSales / totalSales) * 100) : 0;
+
+            return {
+                bizName: getBusinessName(),
+                tagline: getBusinessTagline(),
+                today, weekStart,
+                totalSales, totalProfit, cashIn, cashOut, netCash: cashIn - cashOut,
+                weekSales, weekProfit, weekIn, weekOut, weekNet: weekIn - weekOut, weekSaleCount,
+                days, maxDaySales, topConcepts,
+                productCount: products.length, totalUnits, invValueSale, invValueCost, lowStock,
+                receivable, pendingInst, overdueInst, dueTodayInst, upcoming: upcoming.slice(0, 4),
+                marginPct, weekSharePct,
+                rateBcv: Number(state.rates?.bcv || 0),
+                rateUsdt: Number(state.rates?.usdt || 0),
+                rateEuro: Number(state.rates?.euro || 0)
+            };
+        }
+
+        function buildSlideHTML(index, d) {
+            const rangeTxt = `${formatDateES(d.weekStart)} al ${formatDateES(d.today)}`;
+            if (index === 0) {
+                return `
+                <div class="slide-enter w-full text-center space-y-5 py-4">
+                    <div class="biz-hero-anim scale-125 my-2" aria-hidden="true">
+                        <svg viewBox="0 0 120 78" class="w-full h-full overflow-visible">
+                            <defs>
+                                <linearGradient id="ssBarG" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#38bdf8"/>
+                                    <stop offset="100%" stop-color="#2563eb"/>
+                                </linearGradient>
+                                <linearGradient id="ssLineG" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#34d399"/>
+                                    <stop offset="100%" stop-color="#fbbf24"/>
+                                </linearGradient>
+                            </defs>
+                            <line x1="14" y1="64" x2="106" y2="64" stroke="rgba(255,255,255,0.25)" stroke-width="2" stroke-linecap="round"/>
+                            <rect class="biz-bar biz-bar-1" x="20" y="44" width="12" height="20" rx="3.5" fill="url(#ssBarG)" opacity="0.78"/>
+                            <rect class="biz-bar biz-bar-2" x="40" y="34" width="12" height="30" rx="3.5" fill="url(#ssBarG)" opacity="0.86"/>
+                            <rect class="biz-bar biz-bar-3" x="60" y="23" width="12" height="41" rx="3.5" fill="url(#ssBarG)" opacity="0.93"/>
+                            <rect class="biz-bar biz-bar-4" x="80" y="13" width="12" height="51" rx="3.5" fill="url(#ssBarG)"/>
+                            <path class="biz-trend-line" d="M22 42 L44 30 L66 21 L88 10" fill="none" stroke="url(#ssLineG)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle class="biz-pulse-ring" cx="88" cy="10" r="6" fill="rgba(52,211,153,0.45)"/>
+                            <circle cx="88" cy="10" r="3.4" fill="#34d399" stroke="#0f172a" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <div class="space-y-2">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300">
+                            <i class="fa-solid fa-sparkles text-[10px]"></i> Resumen de la Semana
+                        </span>
+                        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">${escapeHTML(d.bizName)}</h1>
+                        <p class="text-xs sm:text-sm text-white/75">${escapeHTML(d.tagline)} · ${rangeTxt}</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto pt-2">
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-3 backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-white/60">BCV</p>
+                            <p class="text-sm sm:text-base font-extrabold text-sky-300 mt-0.5">Bs ${d.rateBcv.toFixed(2)}</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-3 backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-white/60">USDT</p>
+                            <p class="text-sm sm:text-base font-extrabold text-amber-300 mt-0.5">Bs ${d.rateUsdt.toFixed(2)}</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-3 backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-white/60">Euro</p>
+                            <p class="text-sm sm:text-base font-extrabold text-emerald-300 mt-0.5">Bs ${d.rateEuro.toFixed(2)}</p>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (index === 1) {
+                const barsHTML = d.days.map((day, i) => {
+                    const pct = day.sales > 0 ? Math.max(10, Math.round((day.sales / d.maxDaySales) * 100)) : 5;
+                    const barColor = day.sales > 0 ? 'bg-gradient-to-t from-sky-500 to-emerald-300' : 'bg-white/15';
+                    return `
+                        <div class="flex flex-col items-center gap-1.5 flex-1 min-w-0">
+                            <span class="text-[10px] font-bold text-white/80 truncate">${day.sales > 0 ? '$' + Math.round(day.sales) : '—'}</span>
+                            <div class="w-full h-28 sm:h-36 flex items-end justify-center">
+                                <div class="slide-bar-fill w-full max-w-[34px] rounded-t-xl ${barColor}" style="height:${pct}%; animation-delay:${i * 75}ms"></div>
+                            </div>
+                            <span class="text-[10px] font-extrabold text-white/75">${day.label}</span>
+                            <span class="text-[9px] text-white/45 -mt-1">${day.dayNum}</span>
+                        </div>`;
+                }).join('');
+
+                return `
+                <div class="slide-enter w-full space-y-5">
+                    <div class="text-center space-y-1">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Últimos 7 días</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold">Ventas de la Semana</h2>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 text-center backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-white/60">Vendido</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">${fmtUSD(d.weekSales)}</p>
+                            <p class="text-[11px] text-sky-300 font-semibold">${fmtBs(d.weekSales)}</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 text-center backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-white/60">Ganancia Sem.</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-0.5">${fmtUSD(d.weekProfit)}</p>
+                            <p class="text-[11px] text-white/70 font-semibold">${d.weekSaleCount} venta(s)</p>
+                        </div>
+                        <div class="col-span-2 sm:col-span-1 rounded-2xl bg-white/10 border border-white/15 p-3.5 text-center backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-white/60">Flujo Sem.</p>
+                            <p class="text-xl sm:text-2xl font-extrabold ${d.weekNet >= 0 ? 'text-amber-300' : 'text-rose-300'} mt-0.5">${d.weekNet < 0 ? '-' : ''}${fmtUSD(Math.abs(d.weekNet))}</p>
+                            <p class="text-[10px] text-white/65">In: ${fmtUSD(d.weekIn)} · Out: ${fmtUSD(d.weekOut)}</p>
+                        </div>
+                    </div>
+                    <div class="rounded-3xl bg-white/10 border border-white/15 p-4 sm:p-5 backdrop-blur">
+                        <div class="flex items-end gap-2 sm:gap-3">${barsHTML}</div>
+                    </div>
+                </div>`;
+            }
+
+            if (index === 2) {
+                return `
+                <div class="slide-enter w-full space-y-5">
+                    <div class="text-center space-y-1">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300">Estado Global</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold">Balance General del Negocio</h2>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur">
+                            <p class="text-[11px] font-bold uppercase text-white/60">Ventas Totales</p>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-white mt-1">${fmtUSD(d.totalSales)}</p>
+                            <p class="text-xs text-sky-300 mt-0.5">${fmtBs(d.totalSales)}</p>
+                        </div>
+                        <div class="rounded-2xl bg-gradient-to-br from-emerald-500/30 to-teal-600/20 border border-emerald-400/30 p-4 backdrop-blur">
+                            <p class="text-[11px] font-bold uppercase text-emerald-200">Ganancia Real</p>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-emerald-300 mt-1">${fmtUSD(d.totalProfit)}</p>
+                            <p class="text-xs text-white/75 mt-0.5">Margen: ${d.marginPct.toFixed(1)}%</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur">
+                            <p class="text-[11px] font-bold uppercase text-white/60">Flujo de Caja</p>
+                            <p class="text-2xl sm:text-3xl font-extrabold ${d.netCash >= 0 ? 'text-white' : 'text-rose-300'} mt-1">${d.netCash < 0 ? '-' : ''}${fmtUSD(Math.abs(d.netCash))}</p>
+                            <p class="text-[11px] text-white/65 mt-0.5">In: ${fmtUSD(d.cashIn)} · Out: ${fmtUSD(d.cashOut)}</p>
+                        </div>
+                        <div class="rounded-2xl bg-amber-500/15 border border-amber-400/30 p-4 backdrop-blur">
+                            <p class="text-[11px] font-bold uppercase text-amber-200">Por Cobrar</p>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">${fmtUSD(d.receivable)}</p>
+                            <p class="text-[11px] text-white/70 mt-0.5">${d.pendingInst} cuota(s) pendiente(s)</p>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl bg-white/10 border border-white/15 p-4 space-y-2.5 backdrop-blur">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="text-white/80">Peso de esta semana en ventas totales</span>
+                            <span class="text-sky-300">${d.weekSharePct.toFixed(0)}%</span>
+                        </div>
+                        <div class="h-3 w-full rounded-full bg-white/15 overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-700" style="width:${Math.max(d.weekSharePct, d.weekSales > 0 ? 4 : 0)}%"></div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (index === 3) {
+                const topHTML = d.topConcepts.length === 0
+                    ? `<p class="text-xs text-white/60 text-center py-3">Aún no hay ventas registradas esta semana.</p>`
+                    : d.topConcepts.map((c, idx) => `
+                        <div class="flex items-center justify-between gap-2 bg-white/10 rounded-xl px-3.5 py-2.5 border border-white/10">
+                            <span class="text-xs font-bold text-white truncate"><span class="text-amber-300 mr-1.5">#${idx + 1}</span>${escapeHTML(c.name)}</span>
+                            <span class="text-xs font-extrabold text-emerald-300 shrink-0">${fmtUSD(c.amount)}</span>
+                        </div>`).join('');
+
+                return `
+                <div class="slide-enter w-full space-y-4">
+                    <div class="text-center space-y-1">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Catálogo y Stock</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold">Inventario y Destacados</h2>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-3 text-center backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-white/60">Productos</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">${d.productCount}</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-3 text-center backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-white/60">Unidades</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-sky-300 mt-0.5">${d.totalUnits}</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-3 text-center backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-white/60">Stock Bajo</p>
+                            <p class="text-xl sm:text-2xl font-extrabold ${d.lowStock.length > 0 ? 'text-rose-300' : 'text-emerald-300'} mt-0.5">${d.lowStock.length}</p>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl bg-white/10 border border-white/15 p-4 flex items-center justify-between gap-3 backdrop-blur">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase text-white/60">Valor estimado del inventario</p>
+                            <p class="text-xl font-extrabold text-white mt-0.5">${fmtUSD(d.invValueSale)}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] font-bold uppercase text-white/60">Costo base</p>
+                            <p class="text-sm font-extrabold text-amber-300 mt-0.5">${fmtUSD(d.invValueCost)}</p>
+                        </div>
+                    </div>
+                    <div class="rounded-2xl bg-white/5 border border-white/15 p-4 space-y-2 backdrop-blur">
+                        <p class="text-[11px] font-extrabold uppercase text-white/70 mb-1"><i class="fa-solid fa-fire text-amber-300 mr-1.5"></i>Top de la semana</p>
+                        ${topHTML}
+                    </div>
+                </div>`;
+            }
+
+            if (index === 4) {
+                const upHTML = d.upcoming.length === 0
+                    ? `<div class="rounded-2xl bg-emerald-500/15 border border-emerald-400/25 p-5 text-center text-xs font-bold text-emerald-200">🎉 ¡Excelente! No tienes cuotas vencidas ni próximas en los siguientes 7 días.</div>`
+                    : d.upcoming.map(u => `
+                        <div class="flex items-center justify-between gap-2 rounded-2xl p-3 border ${u.isOverdue ? 'bg-rose-500/20 border-rose-400/35' : 'bg-white/10 border-white/15'}">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded ${u.isOverdue ? 'bg-rose-500 text-white' : 'bg-amber-400 text-slate-900'}">${u.isOverdue ? 'VENCIDA' : 'PRÓXIMA'}</span>
+                                    <p class="text-xs font-extrabold text-white truncate">${escapeHTML(u.debtor)}</p>
+                                </div>
+                                <p class="text-[11px] text-white/70 mt-0.5">Cuota #${u.num} · Vence ${formatDateES(u.dueDate)}</p>
+                            </div>
+                            <span class="text-sm font-extrabold text-amber-300 shrink-0">${fmtUSD(u.amount)}</span>
+                        </div>`).join('');
+
+                return `
+                <div class="slide-enter w-full space-y-4">
+                    <div class="text-center space-y-1">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-300">Cuentas por Cobrar</span>
+                        <h2 class="text-xl sm:text-3xl font-extrabold">Deudores y Cobros</h2>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="rounded-2xl bg-amber-500/15 border border-amber-400/30 p-3 text-center backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-amber-200">Por cobrar</p>
+                            <p class="text-lg sm:text-xl font-extrabold text-amber-300 mt-0.5">${fmtUSD(d.receivable)}</p>
+                        </div>
+                        <div class="rounded-2xl bg-rose-500/15 border border-rose-400/30 p-3 text-center backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-rose-200">Vencidas</p>
+                            <p class="text-lg sm:text-xl font-extrabold text-rose-300 mt-0.5">${d.overdueInst}</p>
+                        </div>
+                        <div class="rounded-2xl bg-white/10 border border-white/15 p-3 text-center backdrop-blur">
+                            <p class="text-[10px] font-bold uppercase text-white/65">Para hoy</p>
+                            <p class="text-lg sm:text-xl font-extrabold text-white mt-0.5">${d.dueTodayInst}</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2">${upHTML}</div>
+                </div>`;
+            }
+
+            const headline = d.weekSales > 0
+                ? '¡Gran trabajo esta semana!'
+                : 'Todo listo para impulsar tus ventas';
+            return `
+            <div class="slide-enter w-full text-center space-y-5 py-3">
+                <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center text-slate-950 text-2xl shadow-xl biz-float">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div class="space-y-1.5">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Cierre del Resumen</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">${headline}</h2>
+                    <p class="text-xs sm:text-sm text-white/75 max-w-md mx-auto">
+                        En los últimos 7 días registraste <strong>${d.weekSaleCount} venta(s)</strong> por <strong>${fmtUSD(d.weekSales)}</strong> y una ganancia estimada de <strong>${fmtUSD(d.weekProfit)}</strong>.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-md mx-auto pt-1">
+                    <button type="button" onclick="shareWeeklySummaryWhatsApp()" class="px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg transition">
+                        <i class="fa-brands fa-whatsapp text-base"></i> Compartir resumen
+                    </button>
+                    <button type="button" onclick="restartBusinessSlideshow()" class="px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-rotate-left"></i> Ver de nuevo
+                    </button>
+                </div>
+                <button type="button" onclick="closeBusinessSlideshow()" class="text-xs font-bold text-white/65 hover:text-white underline underline-offset-4 transition">
+                    Volver al panel de ${escapeHTML(d.bizName)}
+                </button>
+            </div>`;
+        }
+
+        function renderSlideshowChrome() {
+            const bars = document.getElementById('slideshowProgressBars');
+            const dots = document.getElementById('ssDots');
+            const meta = document.getElementById('ssHeaderMeta');
+            const nextLabel = document.getElementById('ssNextLabel');
+            const playIcon = document.getElementById('ssPlayPauseIcon');
+            if (bars) {
+                bars.innerHTML = Array.from({ length: SLIDE_COUNT }, (_, i) => {
+                    const pct = i < ssIndex ? 100 : (i === ssIndex ? ssProgress : 0);
+                    return `<div class="slide-progress-track"><div class="slide-progress-fill" data-ss-bar="${i}" style="width:${pct}%"></div></div>`;
+                }).join('');
+            }
+            if (dots) {
+                dots.innerHTML = Array.from({ length: SLIDE_COUNT }, (_, i) =>
+                    `<button type="button" onclick="goToBusinessSlide(${i})" class="h-2 rounded-full transition-all ${i === ssIndex ? 'w-6 bg-white' : 'w-2 bg-white/30 hover:bg-white/55'}" aria-label="Ir a diapositiva ${i + 1}"></button>`
+                ).join('');
+            }
+            if (meta) meta.textContent = `Diapositiva ${ssIndex + 1} de ${SLIDE_COUNT} · Resumen semanal`;
+            if (nextLabel) nextLabel.textContent = ssIndex === SLIDE_COUNT - 1 ? 'Reiniciar' : 'Siguiente';
+            if (playIcon) playIcon.className = ssPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+        }
+
+        function updateSlideshowProgressBars() {
+            for (let i = 0; i < SLIDE_COUNT; i++) {
+                const el = document.querySelector(`[data-ss-bar="${i}"]`);
+                if (!el) continue;
+                el.style.width = `${i < ssIndex ? 100 : (i === ssIndex ? ssProgress : 0)}%`;
+            }
+        }
+
+        function showCurrentBusinessSlide() {
+            const stage = document.getElementById('slideshowStage');
+            const nameEl = document.getElementById('ssHeaderBizName');
+            if (!ssDataCache) ssDataCache = computeBusinessSlideshowData();
+            if (nameEl) nameEl.textContent = ssDataCache.bizName;
+            if (stage) stage.innerHTML = buildSlideHTML(ssIndex, ssDataCache);
+            ssProgress = 0;
+            renderSlideshowChrome();
+        }
+
+        function startSlideshowLoop() {
+            clearInterval(ssTimer);
+            ssLastTick = Date.now();
+            ssTimer = setInterval(() => {
+                if (!ssPlaying) { ssLastTick = Date.now(); return; }
+                const now = Date.now();
+                const dt = now - ssLastTick;
+                ssLastTick = now;
+                ssProgress += (dt / SLIDE_DURATION_MS) * 100;
+                if (ssProgress >= 100) {
+                    if (ssIndex < SLIDE_COUNT - 1) {
+                        ssIndex += 1;
+                        showCurrentBusinessSlide();
+                    } else {
+                        ssProgress = 100;
+                        ssPlaying = false;
+                        updateSlideshowProgressBars();
+                        const playIcon = document.getElementById('ssPlayPauseIcon');
+                        if (playIcon) playIcon.className = 'fa-solid fa-play';
+                    }
+                } else {
+                    updateSlideshowProgressBars();
+                }
+            }, 60);
+        }
+
+        function openBusinessSlideshow() {
+            ssDataCache = computeBusinessSlideshowData();
+            ssIndex = 0;
+            ssPlaying = true;
+            ssProgress = 0;
+            const modal = document.getElementById('businessSlideshowModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            showCurrentBusinessSlide();
+            startSlideshowLoop();
+        }
+
+        function closeBusinessSlideshow() {
+            clearInterval(ssTimer);
+            ssTimer = null;
+            const modal = document.getElementById('businessSlideshowModal');
+            if (modal) modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function toggleSlideshowPlay() {
+            if (!ssPlaying && ssIndex === SLIDE_COUNT - 1 && ssProgress >= 99) {
+                restartBusinessSlideshow();
+                return;
+            }
+            ssPlaying = !ssPlaying;
+            ssLastTick = Date.now();
+            const playIcon = document.getElementById('ssPlayPauseIcon');
+            if (playIcon) playIcon.className = ssPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+        }
+
+        function nextBusinessSlide() {
+            if (ssIndex < SLIDE_COUNT - 1) {
+                ssIndex += 1;
+                showCurrentBusinessSlide();
+            } else {
+                restartBusinessSlideshow();
+            }
+        }
+
+        function prevBusinessSlide() {
+            ssIndex = ssIndex > 0 ? ssIndex - 1 : SLIDE_COUNT - 1;
+            showCurrentBusinessSlide();
+        }
+
+        function goToBusinessSlide(idx) {
+            if (idx < 0 || idx >= SLIDE_COUNT) return;
+            ssIndex = idx;
+            showCurrentBusinessSlide();
+        }
+
+        function restartBusinessSlideshow() {
+            ssDataCache = computeBusinessSlideshowData();
+            ssIndex = 0;
+            ssPlaying = true;
+            ssProgress = 0;
+            showCurrentBusinessSlide();
+            startSlideshowLoop();
+        }
+
+        function shareWeeklySummaryWhatsApp() {
+            const d = ssDataCache || computeBusinessSlideshowData();
+            const text = `📊 *RESUMEN SEMANAL · ${d.bizName.toUpperCase()}*\n📅 ${formatDateES(d.weekStart)} al ${formatDateES(d.today)}\n\n🛒 Ventas semana: *${fmtUSD(d.weekSales)}* (${fmtBs(d.weekSales)})\n🧾 Cantidad: *${d.weekSaleCount} venta(s)*\n💰 Ganancia semana: *${fmtUSD(d.weekProfit)}*\n📥 Entradas: *${fmtUSD(d.weekIn)}* | 📤 Salidas: *${fmtUSD(d.weekOut)}*\n\n📦 Inventario: *${d.productCount} prod.* (${d.totalUnits} und)\n⏳ Por cobrar: *${fmtUSD(d.receivable)}* (${d.overdueInst} vencida/s)`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        }
+
+        // Atajos de teclado y gestos táctiles para la presentación
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('businessSlideshowModal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeBusinessSlideshow();
+            else if (e.key === 'ArrowRight') nextBusinessSlide();
+            else if (e.key === 'ArrowLeft') prevBusinessSlide();
+            else if (e.key === ' ') { e.preventDefault(); toggleSlideshowPlay(); }
+        });
+        document.getElementById('slideshowStage')?.addEventListener('touchstart', (e) => {
+            ssTouchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        document.getElementById('slideshowStage')?.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].screenX - ssTouchStartX;
+            if (Math.abs(dx) > 50) {
+                if (dx < 0) nextBusinessSlide();
+                else prevBusinessSlide();
+            }
+        }, { passive: true });
+    </script>
+
     <div id="firebaseBar" onclick="openSettingsModal()" role="button" tabindex="0" title="Abrir Configuración y Cuenta" class="hidden fixed bottom-20 md:bottom-4 right-3 z-30 bg-slate-900/90 hover:bg-slate-900 backdrop-blur text-white px-3 py-1.5 rounded-full text-[11px] shadow-lg flex items-center gap-2 max-w-[calc(100vw-1.5rem)] cursor-pointer border border-white/10 transition active:scale-95">
         <i id="cloudIcon" class="fa-solid fa-cloud text-emerald-400 shrink-0"></i>
         <span id="cloudStatus" class="truncate max-w-[150px] font-semibold">Nube: activa</span>
@@ -4741,7 +5635,6 @@
         } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-        const DEFAULT_ACCOUNT = "Evilickyt@gmail.com";
         const LOCAL_MODE_KEY = "gestion_financiera_local_mode";
 
         const app = initializeApp({
@@ -4758,12 +5651,11 @@
         const db = getFirestore(app);
         const googleProvider = new GoogleAuthProvider();
         googleProvider.setCustomParameters({
-            prompt: "select_account",
-            login_hint: DEFAULT_ACCOUNT
+            prompt: "select_account"
         });
 
         // Guardar sesión localmente para no pedir login cada vez
-        setPersistence(auth, browserLocalPersistence).catch(() => {});
+        const persistenceReady = setPersistence(auth, browserLocalPersistence).catch(() => {});
 
         // Detectar WebView integrado de Android donde Google bloquea OAuth
         const isAndroidWebView = /;\s*wv\)/.test(navigator.userAgent) ||
@@ -4775,7 +5667,35 @@
         let uid = null;
         let pausado = false;
         let syncTimer = null;
-        let localMode = sessionStorage.getItem(LOCAL_MODE_KEY) === "1";
+        let localMode = false;
+        try {
+            localMode = localStorage.getItem(LOCAL_MODE_KEY) === "1" || sessionStorage.getItem(LOCAL_MODE_KEY) === "1";
+        } catch (e) {
+            localMode = false;
+        }
+        const setLocalModeFlag = (enabled) => {
+            localMode = !!enabled;
+            try {
+                if (enabled) {
+                    localStorage.setItem(LOCAL_MODE_KEY, "1");
+                    sessionStorage.setItem(LOCAL_MODE_KEY, "1");
+                } else {
+                    localStorage.removeItem(LOCAL_MODE_KEY);
+                    sessionStorage.removeItem(LOCAL_MODE_KEY);
+                }
+            } catch (e) {}
+        };
+        const clearAuthInputs = () => {
+            const emailEl = document.getElementById("authEmail");
+            const passEl = document.getElementById("authPass");
+            if (emailEl) emailEl.value = "";
+            if (passEl) {
+                passEl.value = "";
+                passEl.type = "password";
+            }
+            const icon = document.getElementById("authPassToggleIcon");
+            if (icon) icon.className = "fa-solid fa-eye text-xs";
+        };
 
         const val = (id) => (document.getElementById(id)?.value || "").trim();
         const setGateMessage = (msg, isError = false) => {
@@ -4937,13 +5857,35 @@
         };
 
         window.cloudAuth = {
+            togglePassword: () => {
+                const passEl = document.getElementById("authPass");
+                const icon = document.getElementById("authPassToggleIcon");
+                if (!passEl) return;
+                const show = passEl.type === "password";
+                passEl.type = show ? "text" : "password";
+                if (icon) icon.className = show ? "fa-solid fa-eye-slash text-xs" : "fa-solid fa-eye text-xs";
+            },
             login: async () => {
+                const email = val("authEmail").toLowerCase();
+                const pass = document.getElementById("authPass")?.value || "";
+                if (!email) {
+                    setGateMessage("Ingresa tu correo electrónico para iniciar sesión.", true);
+                    document.getElementById("authEmail")?.focus();
+                    return;
+                }
+                if (!pass) {
+                    setGateMessage("Ingresa tu contraseña para continuar.", true);
+                    document.getElementById("authPass")?.focus();
+                    return;
+                }
                 setGateMessage("Iniciando sesión…", false);
+                document.getElementById("gateError")?.classList.add("hidden");
                 setLoading(true);
                 try {
-                    localMode = false;
-                    sessionStorage.removeItem(LOCAL_MODE_KEY);
-                    await signInWithEmailAndPassword(auth, val("authEmail"), val("authPass"));
+                    await persistenceReady;
+                    setLocalModeFlag(false);
+                    await signInWithEmailAndPassword(auth, email, pass);
+                    clearAuthInputs();
                 } catch (e) {
                     showErr(e);
                 } finally {
@@ -4951,12 +5893,26 @@
                 }
             },
             register: async () => {
+                const email = val("authEmail").toLowerCase();
+                const pass = document.getElementById("authPass")?.value || "";
+                if (!email) {
+                    setGateMessage("Ingresa el correo con el que deseas crear tu cuenta.", true);
+                    document.getElementById("authEmail")?.focus();
+                    return;
+                }
+                if (pass.length < 6) {
+                    setGateMessage("La contraseña debe tener al menos 6 caracteres.", true);
+                    document.getElementById("authPass")?.focus();
+                    return;
+                }
                 setGateMessage("Creando cuenta…", false);
+                document.getElementById("gateError")?.classList.add("hidden");
                 setLoading(true);
                 try {
-                    localMode = false;
-                    sessionStorage.removeItem(LOCAL_MODE_KEY);
-                    await createUserWithEmailAndPassword(auth, val("authEmail"), val("authPass"));
+                    await persistenceReady;
+                    setLocalModeFlag(false);
+                    await createUserWithEmailAndPassword(auth, email, pass);
+                    clearAuthInputs();
                 } catch (e) {
                     showErr(e);
                 } finally {
@@ -4969,10 +5925,11 @@
                     return;
                 }
                 setGateMessage("Conectando con Google…", false);
+                document.getElementById("gateError")?.classList.add("hidden");
                 setLoading(true);
                 try {
-                    localMode = false;
-                    sessionStorage.removeItem(LOCAL_MODE_KEY);
+                    await persistenceReady;
+                    setLocalModeFlag(false);
                     await signInWithPopup(auth, googleProvider);
                 } catch (e) {
                     const fallbackCodes = new Set([
@@ -4996,9 +5953,10 @@
                 }
             },
             resetPassword: async () => {
-                const email = val("authEmail");
+                const email = val("authEmail").toLowerCase();
                 if (!email) {
                     setGateMessage("Escribe tu correo arriba para enviarte el enlace de recuperación.", true);
+                    document.getElementById("authEmail")?.focus();
                     return;
                 }
                 try {
@@ -5010,14 +5968,14 @@
                 }
             },
             useLocal: () => {
-                localMode = true;
-                sessionStorage.setItem(LOCAL_MODE_KEY, "1");
+                setLocalModeFlag(true);
                 updateBarUI(null);
                 if (typeof showToast === "function") showToast("Usando modo local en este dispositivo");
             },
             openGate: () => {
-                localMode = false;
-                sessionStorage.removeItem(LOCAL_MODE_KEY);
+                setLocalModeFlag(false);
+                clearAuthInputs();
+                document.getElementById("gateError")?.classList.add("hidden");
                 setGateMessage("Inicia sesión para sincronizar tu negocio en la nube", false);
                 updateBarUI(null);
             },
@@ -5041,6 +5999,8 @@
                 }
                 try {
                     await signOut(auth);
+                    clearAuthInputs();
+                    setGateMessage("Sesión cerrada. Ingresa tu correo o usa Google.", false);
                     if (typeof closeModal === "function") closeModal("logoutConfirmModal");
                     if (typeof showToast === "function") showToast("Sesión cerrada correctamente");
                 } catch (e) {
@@ -5080,8 +6040,12 @@
         onAuthStateChanged(auth, async (user) => {
             uid = user ? user.uid : null;
             if (user) {
-                localMode = false;
-                sessionStorage.removeItem(LOCAL_MODE_KEY);
+                setLocalModeFlag(false);
+            } else if (!localMode) {
+                const statusEl = document.getElementById("gateStatus");
+                if (statusEl && statusEl.textContent === "Verificando sesión…") {
+                    setGateMessage("Inicia sesión para sincronizar tu negocio en la nube", false);
+                }
             }
             updateBarUI(user);
 
