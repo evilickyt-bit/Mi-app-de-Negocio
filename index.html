@@ -1446,7 +1446,7 @@
                     <div class="flex gap-1.5">
                         <input type="text" id="saleClientPhone" placeholder="WhatsApp (ej: 04141234567)" class="flex-1 min-w-0 bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs">
                         <button type="button" onclick="pastePhoneInto('saleClientPhone')" class="px-2.5 py-1.5 bg-white hover:bg-amber-100 border border-amber-300 text-amber-800 rounded-lg text-xs" title="Pegar número"><i class="fa-regular fa-paste"></i></button>
-                        <button type="button" onclick="pickContactForPhone('saleClientPhone', 'saleClientName')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs" title="Elegir de contactos / importar .vcf"><i class="fa-brands fa-whatsapp"></i></button>
+                        <button type="button" onclick="pickContactForPhone('saleClientPhone', 'saleClientName')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs" title="Elegir de contactos"><i class="fa-brands fa-whatsapp"></i></button>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <div>
@@ -1550,7 +1550,7 @@
                     <div class="flex gap-1.5">
                         <input type="text" id="debPhone" placeholder="Ej: 04141234567 o 584141234567" class="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                         <button type="button" onclick="pastePhoneInto('debPhone')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold" title="Pegar número"><i class="fa-regular fa-paste"></i></button>
-                        <button type="button" onclick="pickContactForPhone('debPhone', 'debName')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1" title="Elegir de contactos / importar .vcf"><i class="fa-brands fa-whatsapp text-sm"></i></button>
+                        <button type="button" onclick="pickContactForPhone('debPhone', 'debName')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1" title="Elegir de contactos"><i class="fa-brands fa-whatsapp text-sm"></i></button>
                     </div>
                 </div>
                 <div>
@@ -1842,7 +1842,6 @@
                     <i class="fa-solid fa-address-book text-emerald-600"></i> Agenda Tel.
                 </button>
             </div>
-            <input type="file" id="vcfContactInput" accept=".vcf,text/vcard" class="hidden" onchange="handleVcfContactFile(event)">
             <p class="text-[10px] text-slate-400 leading-snug -mt-2 text-center">
                 <strong>Contactos WhatsApp</strong> abre directamente tu lista de contactos en WhatsApp con el recordatorio listo para enviar.
             </p>
@@ -2894,8 +2893,8 @@
         async function pickContactForPhone(phoneInputId, nameInputId = null, onAfter = null) {
             const supported = ('contacts' in navigator && 'select' in navigator.contacts);
             if (!supported) {
-                showToast('Agenda directa no disponible aquí. Selecciona un archivo .vcf o pega el número.', true);
-                importContactFromVcf(phoneInputId, nameInputId, onAfter);
+                showToast('Agenda no disponible aquí. Abre la app en Chrome o pega el número.', true);
+                document.getElementById(phoneInputId)?.focus();
                 return;
             }
             try {
@@ -2916,98 +2915,6 @@
                 showToast('Contacto añadido');
             } catch (_) {
                 showToast('No se pudo abrir la agenda', true);
-            }
-        }
-
-        let _vcfImportTarget = null;
-
-        function importContactFromVcf(phoneInputId, nameInputId = null, onAfter = null) {
-            const input = document.getElementById('vcfContactInput');
-            if (!input) { showToast('No se encontró el selector de archivos', true); return; }
-            _vcfImportTarget = { phoneInputId, nameInputId, onAfter };
-            input.value = '';
-            input.click();
-        }
-
-        function decodeQuotedPrintableUtf8(str) {
-            const cleaned = String(str || '').replace(/=\r?\n/g, '');
-            const bytes = [];
-            for (let i = 0; i < cleaned.length; i++) {
-                if (cleaned[i] === '=' && /^[0-9A-Fa-f]{2}$/.test(cleaned.slice(i + 1, i + 3))) {
-                    bytes.push(parseInt(cleaned.slice(i + 1, i + 3), 16));
-                    i += 2;
-                } else {
-                    bytes.push(cleaned.charCodeAt(i));
-                }
-            }
-            try { return new TextDecoder('utf-8').decode(new Uint8Array(bytes)); }
-            catch (_) { return cleaned; }
-        }
-
-        function parseFirstVCard(raw) {
-            // Unfold RFC 2425/6350 folded lines
-            const unfolded = String(raw || '').replace(/\r?\n[ \t]/g, '');
-            const lines = unfolded.split(/\r?\n/);
-            let name = '';
-            let phones = [];
-            let inCard = false;
-            let cardDone = false;
-
-            for (const line of lines) {
-                if (/^BEGIN:VCARD/i.test(line)) { inCard = true; continue; }
-                if (/^END:VCARD/i.test(line)) { if (inCard) cardDone = true; break; }
-                if (!inCard) continue;
-
-                const colonIdx = line.indexOf(':');
-                if (colonIdx === -1) continue;
-                const left = line.slice(0, colonIdx);
-                let val = line.slice(colonIdx + 1).trim();
-                const upperLeft = left.toUpperCase();
-                if (/QUOTED-PRINTABLE/.test(upperLeft)) val = decodeQuotedPrintableUtf8(val);
-
-                if (/^(?:ITEM\d+\.)?FN(?:;|$)/.test(upperLeft) && !name && val) {
-                    name = val;
-                } else if (/^(?:ITEM\d+\.)?N(?:;|$)/.test(upperLeft) && !name && val) {
-                    const parts = val.split(';').map(x => x.trim()).filter(Boolean);
-                    if (parts.length) name = [parts[1], parts[0]].filter(Boolean).join(' ') || parts.join(' ');
-                } else if (/^(?:ITEM\d+\.)?TEL(?:;|$)/.test(upperLeft)) {
-                    const waidMatch = left.match(/waid=([0-9+]+)/i);
-                    const telVal = waidMatch ? waidMatch[1] : val;
-                    const norm = normalizeWhatsAppPhone(telVal);
-                    if (norm) {
-                        const score = (/WAID|WHATSAPP/.test(upperLeft) ? 3 : 0) + (/CELL|MOBILE/.test(upperLeft) ? 2 : 0) + (/PREF/.test(upperLeft) ? 1 : 0);
-                        phones.push({ raw: telVal, norm, score });
-                    }
-                }
-            }
-
-            phones.sort((a, b) => b.score - a.score);
-            return { name: name.trim(), phone: phones.length ? phones[0].norm : '' };
-        }
-
-        async function handleVcfContactFile(event) {
-            const file = event?.target?.files?.[0];
-            const target = _vcfImportTarget;
-            _vcfImportTarget = null;
-            if (!file || !target) return;
-
-            try {
-                const text = await file.text();
-                const parsed = parseFirstVCard(text);
-                if (!parsed.phone) {
-                    showToast('El archivo no contiene un número de teléfono válido', true);
-                    return;
-                }
-                const pEl = document.getElementById(target.phoneInputId);
-                if (pEl) pEl.value = parsed.phone;
-                if (target.nameInputId && parsed.name) {
-                    const nEl = document.getElementById(target.nameInputId);
-                    if (nEl && !nEl.value.trim()) nEl.value = parsed.name;
-                }
-                if (typeof target.onAfter === 'function') target.onAfter();
-                showToast(parsed.name ? `Contacto importado: ${parsed.name}` : `Número importado: +${parsed.phone}`);
-            } catch (_) {
-                showToast('No se pudo leer el archivo .vcf', true);
             }
         }
 
