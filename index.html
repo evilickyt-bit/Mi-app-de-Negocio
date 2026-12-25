@@ -772,6 +772,15 @@
             </div>
 
             <!-- Tarjetas KPI Principales -->
+            <!-- Recordatorio discreto de respaldo -->
+            <div id="backupReminderBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs text-amber-900">
+                <span class="min-w-0"><i class="fa-solid fa-shield-halved text-amber-600 mr-1.5"></i><span id="backupReminderText">Te recomendamos exportar una copia de respaldo.</span></span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="exportDataJSON()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px]">Respaldar</button>
+                    <button type="button" onclick="dismissBackupBanner()" class="w-6 h-6 rounded-lg hover:bg-amber-100 text-amber-700 flex items-center justify-center" title="Ocultar por ahora"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <!-- Total Ventas -->
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
@@ -1603,6 +1612,10 @@
                     <label class="block text-xs font-bold text-slate-600 mb-1">Concepto / Producto</label>
                     <input type="text" id="debConcept" required placeholder="Ej: Zapatos Nike + Perfume" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
                 </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Notas / referencia (opcional)</label>
+                    <input type="text" id="debNotes" placeholder="Ej: Dirección, delivery, cédula..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Monto Total ($)</label>
@@ -1756,6 +1769,25 @@
                 </div>
             </div>
 
+            <div class="border-t border-slate-200 pt-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-bold text-slate-500 uppercase">Datos de Pago Móvil</p>
+                    <button type="button" onclick="copyPagoMovilSettings()" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-1 rounded-lg flex items-center gap-1"><i class="fa-regular fa-copy"></i> Copiar</button>
+                </div>
+                <textarea id="setPagoMovilText" rows="3" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="🏦 *BDV (0102):* 04129213875 · CI: 30016680"></textarea>
+                <div class="flex flex-col gap-1.5 text-[11px] text-slate-700">
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="setPagoMovilReminder" class="rounded border-slate-300 text-emerald-600">
+                        Incluir en recordatorios de WhatsApp
+                    </label>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="setPagoMovilReceipt" class="rounded border-slate-300 text-emerald-600">
+                        Incluir en comprobantes de venta
+                    </label>
+                </div>
+                <button type="button" onclick="savePagoMovilOnly()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-xl flex items-center justify-center gap-1.5"><i class="fa-solid fa-check"></i> Guardar Pago Móvil</button>
+            </div>
+
             <div class="border-t border-slate-200 pt-4 space-y-2">
                 <p class="text-xs font-bold text-slate-500 uppercase">Aplicación</p>
                 <button type="button" onclick="forceUpdateApp(this)" class="w-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
@@ -1765,7 +1797,10 @@
             </div>
 
             <div class="border-t border-slate-200 pt-4 space-y-2">
-                <p class="text-xs font-bold text-slate-500 uppercase">Respaldo JSON</p>
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-bold text-slate-500 uppercase">Respaldo JSON</p>
+                    <span id="lastBackupInfo" class="text-[10px] font-semibold text-slate-400"></span>
+                </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="exportDataJSON()" class="bg-slate-900 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-download"></i> Exportar
@@ -1901,6 +1936,10 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Monto Total ($)</label>
                     <input type="number" id="editDebTotal" step="0.01" min="0" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Notas / referencia (opcional)</label>
+                    <input type="text" id="editDebNotes" placeholder="Ej: Dirección, delivery, cédula..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="closeModal('editDebtorModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
@@ -2245,6 +2284,8 @@
                     { id: 'm2', type: 'salida', date: today, concept: 'Pago de delivery y bolsas', category: 'Delivery', amount: 4.50, profit: 0, rateType: 'bcv', rateValue: 949.22 }
                 ],
                 deletedMovements: [],
+                lastBackupAt: null,
+                pagoMovil: { text: DEFAULT_PAGO_MOVIL_TEXT, enabledInReminder: true, enabledInReceipt: false },
                 debtors: [
                     {
                         id: 'd1', name: 'Carlos Méndez', phone: '584141234567', concept: 'Zapatos Deportivos Runner',
@@ -2262,6 +2303,60 @@
         let state = loadState();
         let currentMovFilter = 'todos';
         let currentMovPeriod = 'todo';
+        let _backupBannerDismissed = false;
+        const DEFAULT_PAGO_MOVIL_TEXT = `🏦 *BDV (0102):* 04129213875 · CI: 30016680\n🏦 *Mercantil (0105):* 04129213875 · CI: 30016680`;
+
+        function ensurePagoMovilState(obj) {
+            if (!obj || typeof obj !== 'object') return;
+            if (!obj.pagoMovil || typeof obj.pagoMovil !== 'object') {
+                obj.pagoMovil = {
+                    text: DEFAULT_PAGO_MOVIL_TEXT,
+                    enabledInReminder: true,
+                    enabledInReceipt: false
+                };
+            } else {
+                if (typeof obj.pagoMovil.text !== 'string') obj.pagoMovil.text = DEFAULT_PAGO_MOVIL_TEXT;
+                if (typeof obj.pagoMovil.enabledInReminder !== 'boolean') obj.pagoMovil.enabledInReminder = true;
+                if (typeof obj.pagoMovil.enabledInReceipt !== 'boolean') obj.pagoMovil.enabledInReceipt = false;
+            }
+            if (obj.lastBackupAt && isNaN(Number(obj.lastBackupAt))) obj.lastBackupAt = null;
+        }
+
+        function getPagoMovilBlock(forTarget = 'reminder') {
+            ensurePagoMovilState(state);
+            const pm = state.pagoMovil;
+            const enabled = forTarget === 'receipt' ? pm.enabledInReceipt : pm.enabledInReminder;
+            const txt = (pm.text || '').trim();
+            if (!enabled || !txt) return '';
+            return `\n\n📲 *Pago Móvil:*\n${txt}`;
+        }
+
+        function dismissBackupBanner() {
+            _backupBannerDismissed = true;
+            document.getElementById('backupReminderBanner')?.classList.add('hidden');
+        }
+
+        function updateBackupReminderUI() {
+            const banner = document.getElementById('backupReminderBanner');
+            const info = document.getElementById('lastBackupInfo');
+            const last = Number(state.lastBackupAt) || 0;
+            const daysAgo = last ? Math.floor((Date.now() - last) / 86400000) : null;
+            if (info) {
+                info.textContent = last
+                    ? (daysAgo === 0 ? 'Último: hoy' : `Último: hace ${daysAgo} día(s)`)
+                    : 'Sin respaldo aún';
+            }
+            if (!banner) return;
+            const hasData = (state.movements?.length || 0) + (state.debtors?.length || 0) + (state.products?.length || 0) > 0;
+            const shouldShow = !_backupBannerDismissed && hasData && (!last || daysAgo >= 7);
+            banner.classList.toggle('hidden', !shouldShow);
+            const txt = document.getElementById('backupReminderText');
+            if (txt && shouldShow) {
+                txt.textContent = last
+                    ? `Han pasado ${daysAgo} días desde tu último respaldo JSON.`
+                    : 'Aún no has descargado un respaldo JSON de tus datos.';
+            }
+        }
         let currentMode = null; // 'negocio' | 'personal'
         let currentPersonalFilter = 'todos';
 
@@ -2285,6 +2380,7 @@
                         if (typeof parsed.autoSyncBcv !== 'boolean') parsed.autoSyncBcv = true;
                         if (!parsed.ratesMeta || typeof parsed.ratesMeta !== 'object') parsed.ratesMeta = null;
                         if (!Array.isArray(parsed.deletedMovements)) parsed.deletedMovements = [];
+                        ensurePagoMovilState(parsed);
                         parsed.theme = getValidTheme(parsed.theme || localStorage.getItem('gfp_theme') || 'ocean');
                         ensurePersonalState(parsed);
                         return parsed;
@@ -2451,6 +2547,7 @@
         }
 
         function renderDashboard() {
+            updateBackupReminderUI();
             let totalSales = 0, totalProfit = 0, cashIn = 0, cashOut = 0;
             state.movements.forEach(m => {
                 if (m.type === 'venta') { totalSales += m.amount; totalProfit += (m.profit || 0); cashIn += m.amount; }
@@ -2819,7 +2916,7 @@
             const debQ = (document.getElementById('debSearchInput')?.value || '').trim().toLowerCase();
             const filteredDebtors = state.debtors.filter(d => {
                 if (!debQ) return true;
-                const hay = `${d.name || ''} ${d.concept || ''} ${d.phone || ''}`.toLowerCase();
+                const hay = `${d.name || ''} ${d.concept || ''} ${d.phone || ''} ${d.notes || ''}`.toLowerCase();
                 return hay.includes(debQ);
             });
             if (filteredDebtors.length === 0) {
@@ -2840,6 +2937,7 @@
                                     ${allPaid ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">SOLVENTE</span>` : ''}
                                 </div>
                                 <p class="text-xs text-slate-500">${escapeHTML(d.concept)} · Total: <strong>${fmtUSD(d.total)}</strong></p>
+                                ${d.notes ? `<p class="text-[11px] text-slate-500 mt-0.5"><i class="fa-regular fa-note-sticky mr-1 text-slate-400"></i>${escapeHTML(d.notes)}</p>` : ''}
                                 <div class="mt-2 flex flex-wrap items-center gap-1.5">
                                     ${cleanPhone
                                         ? `<button type="button" onclick="openDebtorPhoneModal('${d.id}', '${firstUnpaid ? firstUnpaid.id : ''}')" class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-lg" title="Cambiar número de WhatsApp">
@@ -2870,6 +2968,7 @@
                                             <div>
                                                 <p class="text-xs font-extrabold text-slate-900">Cuota #${inst.num} · ${fmtUSD(inst.amount)}</p>
                                                 <p class="text-[11px] text-slate-500">Cobrar el <strong>${formatDateES(inst.dueDate)}</strong> · ${fmtBs(inst.amount, d.rateType || state.activeRate, d.rateType === 'custom' ? d.rateValue : null)}${Number(inst.paidSoFar) > 0 ? ` · <span class="text-emerald-700 font-semibold">Abonado: ${fmtUSD(inst.paidSoFar)}</span>` : ''}</p>
+                                                ${Array.isArray(inst.payments) && inst.payments.length > 0 ? `<div class="flex flex-wrap gap-1 mt-1">${inst.payments.map(pay => `<span class="text-[10px] font-semibold bg-emerald-100/80 text-emerald-800 px-1.5 py-0.5 rounded-md">${formatDateES(pay.date)}: ${fmtUSD(pay.amount)}</span>`).join('')}</div>` : ''}
                                             </div>
                                             ${statusBadge}
                                         </div>
@@ -2881,7 +2980,11 @@
                                                 <button type="button" onclick="openPartialPayModal('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">Abonar</button>
                                                 <button type="button" onclick="markInstallmentPaid('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">Pagada</button>
                                             </div>
-                                        ` : ''}
+                                        ` : `
+                                            <div class="flex items-center justify-end">
+                                                <button type="button" onclick="undoInstallmentPaid('${d.id}', '${inst.id}')" class="bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-300 text-slate-600 hover:text-rose-700 text-[11px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1" title="Volver a marcar como pendiente"><i class="fa-solid fa-rotate-left text-[10px]"></i> Deshacer</button>
+                                            </div>
+                                        `}
                                     </div>
                                 `;
                             }).join('')}
@@ -3041,11 +3144,50 @@
             if (!d) return;
             const inst = d.installments.find(i => i.id === instId);
             if (!inst || inst.paid) return;
+            const payAmt = Number(inst.amount) || 0;
+            const todayStr = getTodayStr();
+            const movId = 'm_' + Date.now();
             inst.paid = true;
+            inst.lastPaidAmount = payAmt;
+            inst.lastMovementId = movId;
+            if (!Array.isArray(inst.payments)) inst.payments = [];
+            inst.payments.push({ date: todayStr, amount: payAmt, movementId: movId });
             const rt = d.rateType || state.activeRate;
             const rv = (rt === 'custom' && Number(d.rateValue) > 0) ? Number(d.rateValue) : getRateValue(rt);
-            state.movements.push({ id: 'm_' + Date.now(), type: 'entrada', date: getTodayStr(), concept: `Abono Cuota #${inst.num} - ${d.name}`, category: 'Cobro Cuota', amount: inst.amount, profit: 0, rateType: rt, rateValue: rv });
+            state.movements.push({ id: movId, type: 'entrada', date: todayStr, concept: `Abono Cuota #${inst.num} - ${d.name}`, category: 'Cobro Cuota', amount: payAmt, profit: 0, rateType: rt, rateValue: rv });
             saveState(); renderAll(); showToast(`Cuota #${inst.num} cobrada y sumada a caja`);
+        }
+
+        function undoInstallmentPaid(debtorId, instId) {
+            const d = state.debtors.find(x => x.id === debtorId);
+            const inst = d?.installments.find(i => i.id === instId);
+            if (!d || !inst || !inst.paid) return;
+            if (!confirm(`¿Deshacer el pago de la Cuota #${inst.num} de ${d.name} y volverla a Pendiente?`)) return;
+            inst.paid = false;
+            const targetMovId = inst.lastMovementId || (Array.isArray(inst.payments) && inst.payments.length ? inst.payments[inst.payments.length - 1].movementId : null);
+            let movedToTrash = false;
+            if (targetMovId) {
+                if (!Array.isArray(state.deletedMovements)) state.deletedMovements = [];
+                const mIdx = state.movements.findIndex(m => m.id === targetMovId);
+                if (mIdx !== -1) {
+                    const [removed] = state.movements.splice(mIdx, 1);
+                    state.deletedMovements.push({ ...removed, deletedAt: Date.now() });
+                    movedToTrash = true;
+                }
+                if (Array.isArray(inst.payments)) {
+                    const pIdx = inst.payments.findIndex(x => x.movementId === targetMovId);
+                    if (pIdx !== -1) {
+                        const [popped] = inst.payments.splice(pIdx, 1);
+                        inst.paidSoFar = Math.max(0, Number(((Number(inst.paidSoFar) || 0) - (Number(popped.amount) || 0)).toFixed(2)));
+                    }
+                }
+            }
+            if (Number(inst.lastPaidAmount) > 0) {
+                inst.amount = Number(inst.lastPaidAmount);
+            }
+            delete inst.lastMovementId;
+            saveState(); renderAll();
+            showToast(movedToTrash ? `Cuota #${inst.num} revertida y cobro enviado a papelera` : `Cuota #${inst.num} marcada como pendiente (revisa Caja si aplica)`);
         }
 
         function openPartialPayModal(debtorId, instId) {
@@ -3078,15 +3220,21 @@
             const remaining = Number((amountDue - pay).toFixed(2));
             const rt = d.rateType || state.activeRate;
             const rv = (rt === 'custom' && Number(d.rateValue) > 0) ? Number(d.rateValue) : getRateValue(rt);
+            const todayStr = getTodayStr();
+            const movId = 'm_' + Date.now();
+            if (!Array.isArray(inst.payments)) inst.payments = [];
+            inst.payments.push({ date: todayStr, amount: pay, movementId: movId });
+            inst.lastMovementId = movId;
             if (remaining <= 0.005) {
                 inst.paid = true;
+                inst.lastPaidAmount = pay;
                 inst.paidSoFar = Number(((Number(inst.paidSoFar) || 0) + pay).toFixed(2));
-                state.movements.push({ id: 'm_' + Date.now(), type: 'entrada', date: getTodayStr(), concept: `Abono Cuota #${inst.num} - ${d.name}`, category: 'Cobro Cuota', amount: pay, profit: 0, rateType: rt, rateValue: rv });
+                state.movements.push({ id: movId, type: 'entrada', date: todayStr, concept: `Abono Cuota #${inst.num} - ${d.name}`, category: 'Cobro Cuota', amount: pay, profit: 0, rateType: rt, rateValue: rv });
                 showToast(`Cuota #${inst.num} saldada y sumada a caja`);
             } else {
                 inst.amount = remaining;
                 inst.paidSoFar = Number(((Number(inst.paidSoFar) || 0) + pay).toFixed(2));
-                state.movements.push({ id: 'm_' + Date.now(), type: 'entrada', date: getTodayStr(), concept: `Abono parcial Cuota #${inst.num} - ${d.name}`, category: 'Cobro Cuota', amount: pay, profit: 0, rateType: rt, rateValue: rv });
+                state.movements.push({ id: movId, type: 'entrada', date: todayStr, concept: `Abono parcial Cuota #${inst.num} - ${d.name}`, category: 'Cobro Cuota', amount: pay, profit: 0, rateType: rt, rateValue: rv });
                 showToast(`Abono de ${fmtUSD(pay)} registrado. Queda ${fmtUSD(remaining)}`);
             }
             saveState(); closeModal('partialPayModal'); renderAll();
@@ -3099,6 +3247,7 @@
             document.getElementById('editDebName').value = d.name || '';
             document.getElementById('editDebConcept').value = d.concept || '';
             document.getElementById('editDebTotal').value = Number(d.total || 0).toFixed(2);
+            const notesEl = document.getElementById('editDebNotes'); if (notesEl) notesEl.value = d.notes || '';
             openModal('editDebtorModal');
         }
 
@@ -3115,6 +3264,7 @@
             d.name = name;
             d.concept = concept;
             d.total = Number(total.toFixed(2));
+            d.notes = (document.getElementById('editDebNotes')?.value || '').trim();
             saveState(); closeModal('editDebtorModal'); renderAll(); showToast('Deudor actualizado');
         }
 
@@ -3171,7 +3321,7 @@
             const rt = debtor.rateType || state.activeRate;
             const customRv = rt === 'custom' && Number(debtor.rateValue) > 0 ? Number(debtor.rateValue) : null;
             const biz = getBusinessName();
-            return `Hola *${debtor.name}*, te saluda *${biz}* y te recuerda amablemente tu cuota *#${inst.num}* por *${debtor.concept}*:\n\n💵 Monto: *${fmtUSD(inst.amount)}*\n💰 Equivalente: *${fmtBs(inst.amount, rt, customRv)}* (Tasa ${getRateName(rt, customRv)})\n📅 Fecha de cobro: *${formatDateES(inst.dueDate)}*\n\n📲 *Pago Móvil:*\n🏦 *BDV (0102):* 04129213875 · CI: 30016680\n🏦 *Mercantil (0105):* 04129213875 · CI: 30016680\n\n¡Muchas gracias!`;
+            return `Hola *${debtor.name}*, te saluda *${biz}* y te recuerda amablemente tu cuota *#${inst.num}* por *${debtor.concept}*:\n\n💵 Monto: *${fmtUSD(inst.amount)}*\n💰 Equivalente: *${fmtBs(inst.amount, rt, customRv)}* (Tasa ${getRateName(rt, customRv)})\n📅 Fecha de cobro: *${formatDateES(inst.dueDate)}*${getPagoMovilBlock('reminder')}\n\n¡Muchas gracias!`;
         }
 
         function launchWhatsApp({ phone = '', text = '' } = {}) {
@@ -3591,7 +3741,7 @@
             const rt = m.rateType || state.activeRate;
             const customRv = rt === 'custom' && Number(m.rateValue) > 0 ? Number(m.rateValue) : null;
             const rateLine = `\n• Tasa: ${getRateName(rt, customRv)}`;
-            const text = `🧾 *COMPROBANTE DE VENTA*\n*${biz}*\n\n• Detalle: ${m.concept}\n• Fecha: ${formatDateES(m.date)}\n• Total USD: *${fmtUSD(m.amount)}*\n• Total Bs: *${fmtBs(m.amount, rt, customRv)}*${rateLine}\n\n¡Gracias por su compra!`;
+            const text = `🧾 *COMPROBANTE DE VENTA*\n*${biz}*\n\n• Detalle: ${m.concept}\n• Fecha: ${formatDateES(m.date)}\n• Total USD: *${fmtUSD(m.amount)}*\n• Total Bs: *${fmtBs(m.amount, rt, customRv)}*${rateLine}${getPagoMovilBlock('receipt')}\n\n¡Gracias por su compra!`;
             const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
             showToast('Comprobante copiado para WhatsApp');
         }
@@ -3712,6 +3862,14 @@
             document.getElementById('setEuro').value = state.rates.euro;
             const autoEl = document.getElementById('setAutoBcv');
             if (autoEl) autoEl.checked = state.autoSyncBcv !== false;
+            ensurePagoMovilState(state);
+            const pmTxt = document.getElementById('setPagoMovilText');
+            const pmRem = document.getElementById('setPagoMovilReminder');
+            const pmRec = document.getElementById('setPagoMovilReceipt');
+            if (pmTxt) pmTxt.value = state.pagoMovil.text || '';
+            if (pmRem) pmRem.checked = state.pagoMovil.enabledInReminder !== false;
+            if (pmRec) pmRec.checked = !!state.pagoMovil.enabledInReceipt;
+            updateBackupReminderUI();
             renderThemePicker(getValidTheme(state.theme));
             openModal('settingsModal');
         }
@@ -3730,10 +3888,47 @@
             state.rates.euro = newEuro;
             const autoEl = document.getElementById('setAutoBcv');
             if (autoEl) state.autoSyncBcv = autoEl.checked;
+            ensurePagoMovilState(state);
+            const pmTxt = document.getElementById('setPagoMovilText');
+            const pmRem = document.getElementById('setPagoMovilReminder');
+            const pmRec = document.getElementById('setPagoMovilReceipt');
+            if (pmTxt) state.pagoMovil.text = pmTxt.value.trim();
+            if (pmRem) state.pagoMovil.enabledInReminder = pmRem.checked;
+            if (pmRec) state.pagoMovil.enabledInReceipt = pmRec.checked;
             saveState(); renderAll(); closeModal('settingsModal'); showToast('Ajustes guardados');
         }
 
+        function savePagoMovilOnly() {
+            ensurePagoMovilState(state);
+            const pmTxt = document.getElementById('setPagoMovilText');
+            const pmRem = document.getElementById('setPagoMovilReminder');
+            const pmRec = document.getElementById('setPagoMovilReceipt');
+            if (pmTxt) state.pagoMovil.text = pmTxt.value.trim();
+            if (pmRem) state.pagoMovil.enabledInReminder = pmRem.checked;
+            if (pmRec) state.pagoMovil.enabledInReceipt = pmRec.checked;
+            saveState();
+            showToast('Datos de Pago Móvil guardados');
+        }
+
+        function copyPagoMovilSettings() {
+            const txt = (document.getElementById('setPagoMovilText')?.value || state.pagoMovil?.text || '').trim();
+            if (!txt) { showToast('No hay datos de Pago Móvil para copiar', true); return; }
+            const payload = `📲 *Pago Móvil:*\n${txt}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(payload).then(() => showToast('Pago Móvil copiado')).catch(() => {
+                    const ta = document.createElement('textarea'); ta.value = payload; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                    showToast('Pago Móvil copiado');
+                });
+            } else {
+                const ta = document.createElement('textarea'); ta.value = payload; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                showToast('Pago Móvil copiado');
+            }
+        }
+
         function exportDataJSON() {
+            state.lastBackupAt = Date.now();
+            saveState();
+            updateBackupReminderUI();
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
             const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
             a.download = `respaldo_gestion_financiera_${getTodayStr()}.json`; a.click(); showToast('Respaldo descargado');
@@ -4438,7 +4633,7 @@
                 e.preventDefault();
                 const total = parseFloat(document.getElementById('debTotal').value) || 0, initial = Math.min(total, parseFloat(document.getElementById('debInitial').value) || 0);
                 const count = Math.max(1, parseInt(document.getElementById('debCount').value) || 1), freq = document.getElementById('debFreq').value, startDate = document.getElementById('debStartDate').value || getTodayStr();
-                state.debtors.push({ id: 'd_' + Date.now(), name: document.getElementById('debName').value.trim(), phone: document.getElementById('debPhone').value.trim(), concept: document.getElementById('debConcept').value.trim(), total, initial, rateType: state.activeRate, installments: buildInstallments(Math.max(0, total - initial), count, freq, startDate) });
+                state.debtors.push({ id: 'd_' + Date.now(), name: document.getElementById('debName').value.trim(), phone: document.getElementById('debPhone').value.trim(), concept: document.getElementById('debConcept').value.trim(), notes: (document.getElementById('debNotes')?.value || '').trim(), total, initial, rateType: state.activeRate, installments: buildInstallments(Math.max(0, total - initial), count, freq, startDate) });
                 saveState(); closeModal('debtorModal'); renderAll(); showToast('Deudor y cuotas creados');
             });
 
@@ -4849,6 +5044,8 @@
                     state.products = Array.isArray(remote.products) ? remote.products : state.products;
                     state.movements = Array.isArray(remote.movements) ? remote.movements : state.movements;
                     state.deletedMovements = Array.isArray(remote.deletedMovements) ? remote.deletedMovements : (Array.isArray(state.deletedMovements) ? state.deletedMovements : []);
+                    if (remote.pagoMovil && typeof remote.pagoMovil === 'object') { state.pagoMovil = remote.pagoMovil; ensurePagoMovilState(state); }
+                    if (remote.lastBackupAt) state.lastBackupAt = remote.lastBackupAt;
                     state.debtors = Array.isArray(remote.debtors) ? remote.debtors : state.debtors;
                     if (remote.personal && typeof remote.personal === "object") {
                         state.personal = remote.personal;
