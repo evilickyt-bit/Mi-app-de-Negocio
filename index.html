@@ -935,7 +935,10 @@
                         <button type="button" data-mov-period="mes" onclick="setMovPeriod('mes')" class="mov-period-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Este mes</button>
                         <button type="button" data-mov-period="todo" onclick="setMovPeriod('todo')" class="mov-period-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-brand-600 text-white whitespace-nowrap">Todo</button>
                     </div>
-                    <span id="movPeriodBalance" class="text-[11px] font-extrabold text-slate-700">Balance: $0.00</span>
+                    <div class="flex items-center gap-2">
+                        <span id="movPeriodBalance" class="text-[11px] font-extrabold text-slate-700">Balance: $0.00</span>
+                        <button type="button" onclick="copyCashClosingSummary()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm" title="Copiar cierre de caja para WhatsApp"><i class="fa-brands fa-whatsapp"></i> Cierre</button>
+                    </div>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div class="bg-brand-50 border border-brand-100 rounded-xl px-2.5 py-2">
@@ -955,6 +958,12 @@
                         <p id="movSumGanancia" class="text-sm font-extrabold text-slate-900 mt-0.5">$0.00</p>
                     </div>
                 </div>
+            </div>
+
+            <!-- Buscador de movimientos -->
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="movSearchInput" oninput="renderMovements()" placeholder="Buscar venta, entrada, salida o cliente..." class="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
             </div>
 
             <!-- Filtro de movimientos -->
@@ -982,6 +991,12 @@
                 <button onclick="openDebtorModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm">
                     <i class="fa-solid fa-user-plus"></i> Registrar Deudor
                 </button>
+            </div>
+
+            <!-- Buscador de Deudores -->
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="debSearchInput" oninput="renderDebtors()" placeholder="Buscar deudor, concepto o teléfono..." class="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
             </div>
 
             <!-- Lista de Deudores -->
@@ -1840,6 +1855,90 @@
         </div>
     </div>
 
+    <!-- Modal: Abono Parcial de Cuota -->
+    <div id="partialPayModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-extrabold text-slate-900">Abonar a Cuota</h3>
+                    <p id="partialPaySub" class="text-[11px] text-slate-500 truncate"></p>
+                </div>
+                <button type="button" onclick="closeModal('partialPayModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="event.preventDefault(); savePartialPayment();" class="space-y-3">
+                <input type="hidden" id="partialPayDebtorId">
+                <input type="hidden" id="partialPayInstId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Monto a abonar ($)</label>
+                    <input type="number" id="partialPayAmount" step="0.01" min="0.01" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <p id="partialPayRemaining" class="text-[11px] text-slate-500 mt-1"></p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="closeModal('partialPayModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+                    <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-xs">Registrar Abono</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Editar Deudor -->
+    <div id="editDebtorModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">Editar Deudor</h3>
+                <button type="button" onclick="closeModal('editDebtorModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="event.preventDefault(); saveEditDebtor();" class="space-y-3">
+                <input type="hidden" id="editDebId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nombre del cliente</label>
+                    <input type="text" id="editDebName" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Concepto / Producto</label>
+                    <input type="text" id="editDebConcept" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Monto Total ($)</label>
+                    <input type="number" id="editDebTotal" step="0.01" min="0" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="closeModal('editDebtorModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+                    <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl text-xs">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Editar Cuota -->
+    <div id="editInstallmentModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-extrabold text-slate-900">Editar Cuota</h3>
+                    <p id="editInstSub" class="text-[11px] text-slate-500 truncate"></p>
+                </div>
+                <button type="button" onclick="closeModal('editInstallmentModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="event.preventDefault(); saveEditInstallment();" class="space-y-3">
+                <input type="hidden" id="editInstDebtorId">
+                <input type="hidden" id="editInstId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Fecha de cobro</label>
+                    <input type="date" id="editInstDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Monto ($)</label>
+                    <input type="number" id="editInstAmount" step="0.01" min="0.01" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="closeModal('editInstallmentModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+                    <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl text-xs">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Modal: Añadir / Editar Número de WhatsApp del Deudor -->
     <div id="debtorPhoneModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4">
@@ -2437,19 +2536,30 @@
                 return;
             }
 
-            grid.innerHTML = filtered.map(p => {
+            const alertCount = state.products.filter(p => Number(p.stock) <= 2).length;
+            const alertBanner = alertCount > 0
+                ? `<div class="col-span-full bg-amber-50 border border-amber-300 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs text-amber-900">
+                        <span><i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1.5"></i><strong>${alertCount} producto(s)</strong> con stock bajo o agotado (≤ 2 und).</span>
+                   </div>`
+                : '';
+
+            grid.innerHTML = alertBanner + filtered.map(p => {
                 const profit = p.price - p.cost;
                 const margin = p.price > 0 ? (profit / p.price) * 100 : 0;
-                const low = p.stock <= 3;
+                const out = Number(p.stock) <= 0;
+                const low = !out && Number(p.stock) <= 2;
+                const cardBorder = out ? 'border-rose-300 bg-rose-50/20' : low ? 'border-amber-300' : 'border-slate-200';
+                const badgeCls = out ? 'bg-rose-100 text-rose-700' : low ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700';
+                const badgeTxt = out ? 'AGOTADO' : low ? `BAJO · ${p.stock} und` : `${p.stock} und`;
                 return `
-                    <div class="bg-white border ${low ? 'border-amber-300' : 'border-slate-200'} rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                    <div class="bg-white border ${cardBorder} rounded-2xl p-4 shadow-sm flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <span class="text-[10px] font-bold uppercase tracking-wide text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${p.category}</span>
                                     <h3 class="text-sm font-extrabold text-slate-900 mt-1.5">${p.name}</h3>
                                 </div>
-                                <span class="text-xs font-extrabold px-2 py-1 rounded-lg ${low ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${p.stock} und</span>
+                                <span class="text-[11px] font-extrabold px-2 py-1 rounded-lg ${badgeCls} whitespace-nowrap">${badgeTxt}</span>
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-3 bg-slate-50 rounded-xl p-2.5 text-xs">
                                 <div><p class="text-[10px] text-slate-500 font-semibold">Compra</p><p class="font-bold text-slate-700">${fmtUSD(p.cost)}</p></div>
@@ -2462,7 +2572,8 @@
                         </div>
                         <div class="flex items-center gap-1.5 mt-3 pt-3 border-t border-slate-100">
                             <button onclick="openSaleModal('${p.id}')" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-2 rounded-xl transition"><i class="fa-solid fa-cart-plus mr-1"></i> Vender</button>
-                            <button onclick="quickAddStock('${p.id}')" class="px-2.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold">+1</button>
+                            <button onclick="quickAddStock('${p.id}')" class="px-2 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold" title="Sumar 1 unidad">+1</button>
+                            <button onclick="quickRestock('${p.id}', 5)" class="px-2 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold" title="Sumar 5 unidades">+5</button>
                             <button onclick="openProductModal('${p.id}')" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs"><i class="fa-solid fa-pen"></i></button>
                             <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
@@ -2656,7 +2767,16 @@
                 return;
             }
 
-            const filtered = state.movements.filter(m => (currentMovFilter === 'todos' || m.type === currentMovFilter) && matchesMovPeriod(m.date, currentMovPeriod));
+            const movQ = (document.getElementById('movSearchInput')?.value || '').trim().toLowerCase();
+            const filtered = state.movements.filter(m => {
+                if (currentMovFilter !== 'todos' && m.type !== currentMovFilter) return false;
+                if (!matchesMovPeriod(m.date, currentMovPeriod)) return false;
+                if (movQ) {
+                    const hay = `${m.concept || ''} ${m.category || ''} ${m.type || ''}`.toLowerCase();
+                    if (!hay.includes(movQ)) return false;
+                }
+                return true;
+            });
             if (filtered.length === 0) {
                 list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">No hay movimientos para este filtro o período.</div>`;
                 return;
@@ -2696,11 +2816,17 @@
         function renderDebtors() {
             const list = document.getElementById('debtorsList');
             const today = getTodayStr();
-            if (state.debtors.length === 0) {
-                list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">No tienes deudores registrados.</div>`;
+            const debQ = (document.getElementById('debSearchInput')?.value || '').trim().toLowerCase();
+            const filteredDebtors = state.debtors.filter(d => {
+                if (!debQ) return true;
+                const hay = `${d.name || ''} ${d.concept || ''} ${d.phone || ''}`.toLowerCase();
+                return hay.includes(debQ);
+            });
+            if (filteredDebtors.length === 0) {
+                list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">${debQ ? 'No hay deudores que coincidan con tu búsqueda.' : 'No tienes deudores registrados.'}</div>`;
                 return;
             }
-            list.innerHTML = state.debtors.map((d, idx) => {
+            list.innerHTML = filteredDebtors.map((d, idx) => {
                 const pendingTotal = d.installments.filter(i => !i.paid).reduce((acc, i) => acc + i.amount, 0);
                 const allPaid = pendingTotal <= 0.001;
                 const cleanPhone = normalizeWhatsAppPhone(d.phone);
@@ -2743,23 +2869,26 @@
                                         <div class="flex items-center justify-between sm:justify-start gap-3">
                                             <div>
                                                 <p class="text-xs font-extrabold text-slate-900">Cuota #${inst.num} · ${fmtUSD(inst.amount)}</p>
-                                                <p class="text-[11px] text-slate-500">Cobrar el <strong>${formatDateES(inst.dueDate)}</strong> · ${fmtBs(inst.amount, d.rateType || state.activeRate, d.rateType === 'custom' ? d.rateValue : null)}</p>
+                                                <p class="text-[11px] text-slate-500">Cobrar el <strong>${formatDateES(inst.dueDate)}</strong> · ${fmtBs(inst.amount, d.rateType || state.activeRate, d.rateType === 'custom' ? d.rateValue : null)}${Number(inst.paidSoFar) > 0 ? ` · <span class="text-emerald-700 font-semibold">Abonado: ${fmtUSD(inst.paidSoFar)}</span>` : ''}</p>
                                             </div>
                                             ${statusBadge}
                                         </div>
                                         ${!inst.paid ? `
-                                            <div class="flex items-center gap-1.5">
-                                                <button type="button" onclick="openDebtorPhoneModal('${d.id}', '${inst.id}')" class="bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg flex items-center justify-center gap-1" title="${cleanPhone ? 'Editar número WhatsApp' : 'Añadir número desde WhatsApp'}"><i class="fa-solid fa-user-plus text-[10px]"></i><span class="hidden sm:inline">${cleanPhone ? 'Tel.' : '+Tel.'}</span></button>
-                                                <button type="button" onclick="sendWhatsAppReminder('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp"></i> Recordar</button>
-                                                <button type="button" onclick="markInstallmentPaid('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">Marcar Pagada</button>
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <button type="button" onclick="openDebtorPhoneModal('${d.id}', '${inst.id}')" class="bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-700 text-[11px] font-bold px-2 py-1.5 rounded-lg flex items-center justify-center gap-1" title="${cleanPhone ? 'Editar número WhatsApp' : 'Añadir número'}"><i class="fa-solid fa-user-plus text-[10px]"></i></button>
+                                                <button type="button" onclick="openEditInstallmentModal('${d.id}', '${inst.id}')" class="bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-[11px] font-bold px-2 py-1.5 rounded-lg" title="Editar fecha o monto de cuota"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                                                <button type="button" onclick="sendWhatsAppReminder('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp"></i> Recordar</button>
+                                                <button type="button" onclick="openPartialPayModal('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">Abonar</button>
+                                                <button type="button" onclick="markInstallmentPaid('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">Pagada</button>
                                             </div>
                                         ` : ''}
                                     </div>
                                 `;
                             }).join('')}
                         </div>
-                        <div class="mt-3 flex justify-end">
-                            <button onclick="deleteDebtor('${d.id}')" class="text-[11px] font-bold text-rose-500 hover:underline">Eliminar registro</button>
+                        <div class="mt-3 flex justify-end gap-4">
+                            <button type="button" onclick="openEditDebtorModal('${d.id}')" class="text-[11px] font-bold text-slate-600 hover:underline"><i class="fa-solid fa-pen mr-1 text-[9px]"></i>Editar deudor</button>
+                            <button type="button" onclick="deleteDebtor('${d.id}')" class="text-[11px] font-bold text-rose-500 hover:underline">Eliminar registro</button>
                         </div>
                     </div>
                 `;
@@ -2919,7 +3048,108 @@
             saveState(); renderAll(); showToast(`Cuota #${inst.num} cobrada y sumada a caja`);
         }
 
-        function deleteDebtor(id) { state.debtors = state.debtors.filter(d => d.id !== id); saveState(); renderAll(); showToast('Deudor eliminado'); }
+        function openPartialPayModal(debtorId, instId) {
+            const d = state.debtors.find(x => x.id === debtorId);
+            const inst = d?.installments.find(i => i.id === instId);
+            if (!d || !inst || inst.paid) return;
+            document.getElementById('partialPayDebtorId').value = d.id;
+            document.getElementById('partialPayInstId').value = inst.id;
+            document.getElementById('partialPaySub').textContent = `${d.name} · Cuota #${inst.num} (${fmtUSD(inst.amount)})`;
+            const inp = document.getElementById('partialPayAmount');
+            inp.max = Number(inst.amount).toFixed(2);
+            inp.value = '';
+            inp.placeholder = `Máx: ${Number(inst.amount).toFixed(2)}`;
+            document.getElementById('partialPayRemaining').textContent = `Saldo actual de esta cuota: ${fmtUSD(inst.amount)}`;
+            openModal('partialPayModal');
+            setTimeout(() => inp.focus(), 120);
+        }
+
+        function savePartialPayment() {
+            const d = state.debtors.find(x => x.id === document.getElementById('partialPayDebtorId').value);
+            const inst = d?.installments.find(i => i.id === document.getElementById('partialPayInstId').value);
+            if (!d || !inst || inst.paid) return;
+            const raw = parseFloat(document.getElementById('partialPayAmount').value);
+            const amountDue = Number(inst.amount) || 0;
+            if (isNaN(raw) || raw <= 0 || raw > amountDue + 0.001) {
+                showToast(`Ingresa un monto válido entre $0.01 y ${fmtUSD(amountDue)}`, true);
+                return;
+            }
+            const pay = Number(Math.min(raw, amountDue).toFixed(2));
+            const remaining = Number((amountDue - pay).toFixed(2));
+            const rt = d.rateType || state.activeRate;
+            const rv = (rt === 'custom' && Number(d.rateValue) > 0) ? Number(d.rateValue) : getRateValue(rt);
+            if (remaining <= 0.005) {
+                inst.paid = true;
+                inst.paidSoFar = Number(((Number(inst.paidSoFar) || 0) + pay).toFixed(2));
+                state.movements.push({ id: 'm_' + Date.now(), type: 'entrada', date: getTodayStr(), concept: `Abono Cuota #${inst.num} - ${d.name}`, category: 'Cobro Cuota', amount: pay, profit: 0, rateType: rt, rateValue: rv });
+                showToast(`Cuota #${inst.num} saldada y sumada a caja`);
+            } else {
+                inst.amount = remaining;
+                inst.paidSoFar = Number(((Number(inst.paidSoFar) || 0) + pay).toFixed(2));
+                state.movements.push({ id: 'm_' + Date.now(), type: 'entrada', date: getTodayStr(), concept: `Abono parcial Cuota #${inst.num} - ${d.name}`, category: 'Cobro Cuota', amount: pay, profit: 0, rateType: rt, rateValue: rv });
+                showToast(`Abono de ${fmtUSD(pay)} registrado. Queda ${fmtUSD(remaining)}`);
+            }
+            saveState(); closeModal('partialPayModal'); renderAll();
+        }
+
+        function openEditDebtorModal(debtorId) {
+            const d = state.debtors.find(x => x.id === debtorId);
+            if (!d) return;
+            document.getElementById('editDebId').value = d.id;
+            document.getElementById('editDebName').value = d.name || '';
+            document.getElementById('editDebConcept').value = d.concept || '';
+            document.getElementById('editDebTotal').value = Number(d.total || 0).toFixed(2);
+            openModal('editDebtorModal');
+        }
+
+        function saveEditDebtor() {
+            const d = state.debtors.find(x => x.id === document.getElementById('editDebId').value);
+            if (!d) return;
+            const name = document.getElementById('editDebName').value.trim();
+            const concept = document.getElementById('editDebConcept').value.trim();
+            const total = parseFloat(document.getElementById('editDebTotal').value);
+            if (!name || !concept || isNaN(total) || total < 0) {
+                showToast('Completa correctamente los datos del deudor', true);
+                return;
+            }
+            d.name = name;
+            d.concept = concept;
+            d.total = Number(total.toFixed(2));
+            saveState(); closeModal('editDebtorModal'); renderAll(); showToast('Deudor actualizado');
+        }
+
+        function openEditInstallmentModal(debtorId, instId) {
+            const d = state.debtors.find(x => x.id === debtorId);
+            const inst = d?.installments.find(i => i.id === instId);
+            if (!d || !inst || inst.paid) return;
+            document.getElementById('editInstDebtorId').value = d.id;
+            document.getElementById('editInstId').value = inst.id;
+            document.getElementById('editInstSub').textContent = `${d.name} · Cuota #${inst.num}`;
+            document.getElementById('editInstDate').value = inst.dueDate || getTodayStr();
+            document.getElementById('editInstAmount').value = Number(inst.amount || 0).toFixed(2);
+            openModal('editInstallmentModal');
+        }
+
+        function saveEditInstallment() {
+            const d = state.debtors.find(x => x.id === document.getElementById('editInstDebtorId').value);
+            const inst = d?.installments.find(i => i.id === document.getElementById('editInstId').value);
+            if (!d || !inst || inst.paid) return;
+            const newDate = document.getElementById('editInstDate').value;
+            const newAmt = parseFloat(document.getElementById('editInstAmount').value);
+            if (!newDate || isNaN(newAmt) || newAmt <= 0) {
+                showToast('Ingresa una fecha y monto válidos', true);
+                return;
+            }
+            inst.dueDate = newDate;
+            inst.amount = Number(newAmt.toFixed(2));
+            saveState(); closeModal('editInstallmentModal'); renderAll(); showToast(`Cuota #${inst.num} actualizada`);
+        }
+
+        function deleteDebtor(id) {
+            if (!confirm('¿Eliminar este registro de deudor?')) return;
+            state.debtors = state.debtors.filter(d => d.id !== id);
+            saveState(); renderAll(); showToast('Deudor eliminado');
+        }
 
         /* ================= WHATSAPP DIRECTO DE DEUDORES ================= */
         function normalizeWhatsAppPhone(raw) {
@@ -3321,6 +3551,39 @@
             else if (e.key === 'Escape') { e.preventDefault(); closeModal('calculatorModal'); }
             else if (e.key.toLowerCase() === 'c') { e.preventDefault(); calcClear(); }
         });
+
+        function quickRestock(id, delta = 5) {
+            const p = state.products.find(x => x.id === id);
+            if (!p) return;
+            p.stock = (Number(p.stock) || 0) + Number(delta);
+            saveState();
+            renderAll();
+            showToast(`+${delta} en stock: ${p.name}`);
+        }
+
+        function copyCashClosingSummary() {
+            const periodLabels = { hoy: 'Hoy', semana: 'Últimos 7 días', mes: 'Este mes', todo: 'Historial completo' };
+            const label = periodLabels[currentMovPeriod] || 'Historial completo';
+            const periodItems = state.movements.filter(m => matchesMovPeriod(m.date, currentMovPeriod));
+            let ventas = 0, entradas = 0, salidas = 0, ganancia = 0;
+            periodItems.forEach(m => {
+                const amt = Number(m.amount) || 0;
+                if (m.type === 'venta') { ventas += amt; ganancia += Number(m.profit) || 0; }
+                else if (m.type === 'entrada') entradas += amt;
+                else if (m.type === 'salida') salidas += amt;
+            });
+            const balance = ventas + entradas - salidas;
+            const text = `📊 *CIERRE DE CAJA · ${label.toUpperCase()}*\n*${getBusinessName()}*\n📅 ${formatDateES(getTodayStr())}\n\n🛒 Ventas: *${fmtUSD(ventas)}*\n📥 Entradas: *${fmtUSD(entradas)}*\n📤 Salidas: *${fmtUSD(salidas)}*\n💰 Ganancia: *${fmtUSD(ganancia)}*\n🧮 Balance: *${balance < 0 ? '-' : ''}${fmtUSD(Math.abs(balance))}*\n\nMovimientos: ${periodItems.length}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast('Cierre de caja copiado para WhatsApp')).catch(() => {
+                    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                    showToast('Cierre de caja copiado para WhatsApp');
+                });
+            } else {
+                const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                showToast('Cierre de caja copiado para WhatsApp');
+            }
+        }
 
         function copyReceipt(movId) {
             const m = state.movements.find(x => x.id === movId); if (!m) return;
