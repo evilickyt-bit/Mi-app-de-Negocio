@@ -1446,8 +1446,7 @@
                     <div class="flex gap-1.5">
                         <input type="text" id="saleClientPhone" placeholder="WhatsApp (ej: 04141234567)" class="flex-1 min-w-0 bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs">
                         <button type="button" onclick="pastePhoneInto('saleClientPhone')" class="px-2.5 py-1.5 bg-white hover:bg-amber-100 border border-amber-300 text-amber-800 rounded-lg text-xs" title="Pegar número"><i class="fa-regular fa-paste"></i></button>
-                        <button type="button" onclick="pickContactForPhone('saleClientPhone', 'saleClientName')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs" title="Elegir de agenda"><i class="fa-brands fa-whatsapp"></i></button>
-                        <button type="button" onclick="importContactFromVcf('saleClientPhone', 'saleClientName')" class="px-2.5 py-1.5 bg-white hover:bg-amber-100 border border-amber-300 text-amber-800 rounded-lg text-xs" title="Importar contacto (.vcf)"><i class="fa-solid fa-file-import"></i></button>
+                        <button type="button" onclick="pickContactForPhone('saleClientPhone', 'saleClientName')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs" title="Elegir de contactos / importar .vcf"><i class="fa-brands fa-whatsapp"></i></button>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <div>
@@ -1551,8 +1550,7 @@
                     <div class="flex gap-1.5">
                         <input type="text" id="debPhone" placeholder="Ej: 04141234567 o 584141234567" class="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-2 text-sm">
                         <button type="button" onclick="pastePhoneInto('debPhone')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold" title="Pegar número"><i class="fa-regular fa-paste"></i></button>
-                        <button type="button" onclick="pickContactForPhone('debPhone', 'debName')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1" title="Elegir de agenda"><i class="fa-brands fa-whatsapp text-sm"></i></button>
-                        <button type="button" onclick="importContactFromVcf('debPhone', 'debName')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1" title="Importar contacto (.vcf)"><i class="fa-solid fa-file-import"></i></button>
+                        <button type="button" onclick="pickContactForPhone('debPhone', 'debName')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1" title="Elegir de contactos / importar .vcf"><i class="fa-brands fa-whatsapp text-sm"></i></button>
                     </div>
                 </div>
                 <div>
@@ -1844,10 +1842,7 @@
                     <i class="fa-solid fa-address-book text-emerald-600"></i> Agenda Tel.
                 </button>
             </div>
-            <button type="button" onclick="importContactFromVcf('debPhoneQuickInput', null, updatePhoneQuickPreview)" class="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 -mt-1">
-                <i class="fa-solid fa-file-import text-brand-600"></i> Importar contacto (.vcf)
-            </button>
-            <input type="file" id="vcfContactInput" accept=".vcf,.vcard,text/vcard,text/x-vcard" class="hidden" onchange="handleVcfContactFile(event)">
+            <input type="file" id="vcfContactInput" accept=".vcf,text/vcard" class="hidden" onchange="handleVcfContactFile(event)">
             <p class="text-[10px] text-slate-400 leading-snug -mt-2 text-center">
                 <strong>Contactos WhatsApp</strong> abre directamente tu lista de contactos en WhatsApp con el recordatorio listo para enviar.
             </p>
@@ -2899,8 +2894,8 @@
         async function pickContactForPhone(phoneInputId, nameInputId = null, onAfter = null) {
             const supported = ('contacts' in navigator && 'select' in navigator.contacts);
             if (!supported) {
-                showToast('Agenda no disponible aquí. Usa "Contactos WhatsApp" o pega el número.', true);
-                document.getElementById(phoneInputId)?.focus();
+                showToast('Agenda directa no disponible aquí. Selecciona un archivo .vcf o pega el número.', true);
+                importContactFromVcf(phoneInputId, nameInputId, onAfter);
                 return;
             }
             try {
