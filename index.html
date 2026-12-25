@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión Financiera Pro</title>
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#1d4ed8">
-    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="manifest" href="./manifest.json?v=2">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="icon" type="image/png" href="./icon-192.png?v=2">
+    <link rel="apple-touch-icon" href="./icon-192.png?v=2">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Fuente Inter -->
@@ -49,9 +50,7 @@
     <div id="authGate" class="fixed inset-0 z-50 bg-slate-950 text-white flex items-center justify-center p-4 overflow-y-auto">
         <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
             <div class="text-center space-y-1">
-                <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-600 flex items-center justify-center text-xl shadow-lg shadow-brand-600/30">
-                    <i class="fa-solid fa-chart-line"></i>
-                </div>
+                <img src="./icon-192.png?v=2" alt="Logo" class="w-16 h-16 mx-auto rounded-2xl object-cover shadow-lg ring-1 ring-white/10">
                 <h2 id="authBusinessTitle" class="text-lg font-extrabold leading-tight">Gestión Financiera Pro</h2>
                 <p id="gateStatus" class="text-xs text-slate-400">Inicia sesión para sincronizar tu negocio en la nube</p>
             </div>
@@ -105,9 +104,7 @@
                 <!-- Marca, Nombre del Negocio y Logo -->
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white flex items-center justify-center shadow-sm shrink-0">
-                            <i class="fa-solid fa-store text-sm"></i>
-                        </div>
+                        <img src="./icon-192.png?v=2" alt="Logo" class="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0 ring-1 ring-slate-200">
                         <div class="min-w-0">
                             <button type="button" onclick="openBusinessNameModal()" class="group flex items-center gap-1.5 text-left max-w-full" title="Editar nombre del negocio">
                                 <h1 id="headerBusinessName" class="text-base font-extrabold text-slate-900 leading-tight truncate group-hover:text-brand-700 transition">Gestión Financiera Pro</h1>
