@@ -713,8 +713,49 @@
                         <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importDataJSON(event)">
                     </label>
                 </div>
-                <button onclick="resetAllData()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-2 rounded-xl mt-2">
-                    Reiniciar datos de ejemplo
+                <div class="pt-2 space-y-2">
+                    <button type="button" onclick="openClearBusinessModal()" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-trash-can"></i> Reiniciar todo a cero (borrar datos)
+                    </button>
+                    <button type="button" onclick="resetAllData()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold py-2 rounded-xl transition">
+                        Cargar datos de ejemplo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal confirmación: Reiniciar toda la información del negocio a cero -->
+    <div id="clearBusinessModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900 leading-tight">¿Reiniciar todo a cero?</h3>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                        Se eliminarán todos los <strong>productos</strong>, <strong>ventas</strong>, <strong>movimientos de caja</strong>, <strong>deudores y créditos</strong> para empezar desde cero.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] text-emerald-900">
+                <i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>
+                Se conservan tus tasas de cambio (BCV/USDT/EUR) y el nombre de tu negocio.
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                <input type="checkbox" id="clearResetName" class="w-4 h-4 accent-rose-600">
+                <span>También restablecer el nombre del negocio</span>
+            </label>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="closeModal('clearBusinessModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmClearBusinessData()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-trash-can"></i> Sí, borrar todo
                 </button>
             </div>
         </div>
@@ -1417,7 +1458,43 @@
             reader.readAsText(file);
         }
 
-        function resetAllData() { state = getDefaultData(); saveState(); renderAll(); closeModal('settingsModal'); showToast('Datos reiniciados a ejemplo'); }
+        function openClearBusinessModal() {
+            const cb = document.getElementById('clearResetName');
+            if (cb) cb.checked = false;
+            openModal('clearBusinessModal');
+        }
+
+        function confirmClearBusinessData() {
+            const resetName = !!document.getElementById('clearResetName')?.checked;
+            state.products = [];
+            state.movements = [];
+            state.debtors = [];
+            if (resetName) {
+                state.businessName = DEFAULT_BUSINESS_NAME;
+                state.businessTagline = DEFAULT_BUSINESS_TAGLINE;
+            }
+            saveState();
+            renderAll();
+            closeModal('clearBusinessModal');
+            closeModal('settingsModal');
+            switchTab('inicio');
+            showToast('Negocio reiniciado a cero');
+        }
+
+        function resetAllData() {
+            const keepName = getBusinessName();
+            const keepTagline = getBusinessTagline();
+            const keepRates = state.rates;
+            const keepMeta = state.ratesMeta;
+            const keepAuto = state.autoSyncBcv;
+            state = getDefaultData();
+            state.businessName = keepName;
+            state.businessTagline = keepTagline;
+            if (keepRates && typeof keepRates === 'object') state.rates = keepRates;
+            if (keepMeta) state.ratesMeta = keepMeta;
+            if (typeof keepAuto === 'boolean') state.autoSyncBcv = keepAuto;
+            saveState(); renderAll(); closeModal('settingsModal'); showToast('Datos de ejemplo cargados');
+        }
 
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
