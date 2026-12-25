@@ -2263,6 +2263,9 @@
             });
         }
 
+        var _backupBannerDismissed = false;
+        const DEFAULT_PAGO_MOVIL_TEXT = `🏦 *BDV (0102):* 04129213875 · CI: 30016680\n🏦 *Mercantil (0105):* 04129213875 · CI: 30016680`;
+
         function getDefaultData() {
             const today = getTodayStr();
             return {
@@ -2303,8 +2306,6 @@
         let state = loadState();
         let currentMovFilter = 'todos';
         let currentMovPeriod = 'todo';
-        let _backupBannerDismissed = false;
-        const DEFAULT_PAGO_MOVIL_TEXT = `🏦 *BDV (0102):* 04129213875 · CI: 30016680\n🏦 *Mercantil (0105):* 04129213875 · CI: 30016680`;
 
         function ensurePagoMovilState(obj) {
             if (!obj || typeof obj !== 'object') return;
