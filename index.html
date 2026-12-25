@@ -2714,7 +2714,7 @@
             const rt = debtor.rateType || state.activeRate;
             const customRv = rt === 'custom' && Number(debtor.rateValue) > 0 ? Number(debtor.rateValue) : null;
             const biz = getBusinessName();
-            return `Hola *${debtor.name}*, te saluda *${biz}* y te recuerda amablemente tu cuota *#${inst.num}* por *${debtor.concept}*:\n\n💵 Monto: *${fmtUSD(inst.amount)}*\n💰 Equivalente: *${fmtBs(inst.amount, rt, customRv)}* (Tasa ${getRateName(rt, customRv)})\n📅 Fecha de cobro: *${formatDateES(inst.dueDate)}*\n\n¡Muchas gracias!`;
+            return `Hola *${debtor.name}*, te saluda *${biz}* y te recuerda amablemente tu cuota *#${inst.num}* por *${debtor.concept}*:\n\n💵 Monto: *${fmtUSD(inst.amount)}*\n💰 Equivalente: *${fmtBs(inst.amount, rt, customRv)}* (Tasa ${getRateName(rt, customRv)})\n📅 Fecha de cobro: *${formatDateES(inst.dueDate)}*\n\n📲 *Pago Móvil:*\n🏦 *BDV (0102):* 04129213875 · CI: 30016680\n🏦 *Mercantil (0105):* 04129213875 · CI: 30016680\n\n¡Muchas gracias!`;
         }
 
         function launchWhatsApp({ phone = '', text = '' } = {}) {
