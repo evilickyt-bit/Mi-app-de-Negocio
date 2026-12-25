@@ -932,6 +932,7 @@
                 <button data-mov-filter="venta" class="mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Ventas</button>
                 <button data-mov-filter="entrada" class="mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Entradas</button>
                 <button data-mov-filter="salida" class="mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Salidas / Gastos</button>
+                <button data-mov-filter="papelera" id="movTrashFilterBtn" class="mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap inline-flex items-center gap-1.5"><i class="fa-solid fa-trash-can-arrow-up text-[10px]"></i> Papelera <span id="movTrashCount" class="hidden bg-rose-100 text-rose-700 text-[10px] font-extrabold px-1.5 rounded-full">0</span></button>
             </div>
 
             <!-- Lista de movimientos -->
@@ -2105,6 +2106,7 @@
                     { id: 'm1', type: 'venta', date: today, concept: '1x Camisa Oversize Azul', category: 'Venta', amount: 18.00, profit: 10.00, rateType: 'bcv', rateValue: 949.22 },
                     { id: 'm2', type: 'salida', date: today, concept: 'Pago de delivery y bolsas', category: 'Delivery', amount: 4.50, profit: 0, rateType: 'bcv', rateValue: 949.22 }
                 ],
+                deletedMovements: [],
                 debtors: [
                     {
                         id: 'd1', name: 'Carlos Méndez', phone: '584141234567', concept: 'Zapatos Deportivos Runner',
@@ -2143,6 +2145,7 @@
                         if (typeof parsed.businessTagline !== 'string' || !parsed.businessTagline.trim()) parsed.businessTagline = DEFAULT_BUSINESS_TAGLINE;
                         if (typeof parsed.autoSyncBcv !== 'boolean') parsed.autoSyncBcv = true;
                         if (!parsed.ratesMeta || typeof parsed.ratesMeta !== 'object') parsed.ratesMeta = null;
+                        if (!Array.isArray(parsed.deletedMovements)) parsed.deletedMovements = [];
                         parsed.theme = getValidTheme(parsed.theme || localStorage.getItem('gfp_theme') || 'ocean');
                         ensurePersonalState(parsed);
                         return parsed;
@@ -2428,8 +2431,101 @@
             }).join('');
         }
 
+        function updateMovTrashBadge() {
+            const badge = document.getElementById('movTrashCount');
+            if (!badge) return;
+            const count = Array.isArray(state.deletedMovements) ? state.deletedMovements.length : 0;
+            badge.textContent = String(count);
+            badge.classList.toggle('hidden', count === 0);
+        }
+
+        function deleteMovement(id) {
+            if (!Array.isArray(state.deletedMovements)) state.deletedMovements = [];
+            const idx = state.movements.findIndex(m => m.id === id);
+            if (idx === -1) return;
+            const [removed] = state.movements.splice(idx, 1);
+            state.deletedMovements.push({ ...removed, deletedAt: Date.now() });
+            saveState();
+            renderAll();
+            showToast(`${removed.type === 'venta' ? 'Venta' : removed.type === 'entrada' ? 'Entrada' : 'Salida'} enviada a la papelera`);
+        }
+
+        function restoreMovement(id) {
+            if (!Array.isArray(state.deletedMovements)) state.deletedMovements = [];
+            const idx = state.deletedMovements.findIndex(m => m.id === id);
+            if (idx === -1) return;
+            const [item] = state.deletedMovements.splice(idx, 1);
+            const restored = { ...item };
+            delete restored.deletedAt;
+            state.movements.push(restored);
+            saveState();
+            renderAll();
+            showToast(`${restored.type === 'venta' ? 'Venta' : restored.type === 'entrada' ? 'Entrada' : 'Salida'} restaurada a caja`);
+        }
+
+        function deleteMovementPermanent(id) {
+            if (!Array.isArray(state.deletedMovements)) return;
+            if (!confirm('¿Eliminar definitivamente este movimiento? No podrás restaurarlo.')) return;
+            state.deletedMovements = state.deletedMovements.filter(m => m.id !== id);
+            saveState();
+            renderAll();
+            showToast('Movimiento eliminado definitivamente');
+        }
+
+        function emptyMovementsTrash() {
+            if (!Array.isArray(state.deletedMovements) || state.deletedMovements.length === 0) return;
+            if (!confirm('¿Vaciar la papelera de caja? Esta acción no se puede deshacer.')) return;
+            state.deletedMovements = [];
+            saveState();
+            renderAll();
+            showToast('Papelera vaciada');
+        }
+
         function renderMovements() {
             const list = document.getElementById('movementsList');
+            if (!Array.isArray(state.deletedMovements)) state.deletedMovements = [];
+            updateMovTrashBadge();
+
+            if (currentMovFilter === 'papelera') {
+                if (state.deletedMovements.length === 0) {
+                    list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">La papelera está vacía.</div>`;
+                    return;
+                }
+                const header = `<div class="flex items-center justify-between px-1">
+                    <span class="text-[11px] font-semibold text-slate-500">${state.deletedMovements.length} elemento(s) eliminado(s)</span>
+                    <button type="button" onclick="emptyMovementsTrash()" class="text-[11px] font-bold text-rose-600 hover:underline"><i class="fa-solid fa-trash-can mr-1"></i>Vaciar papelera</button>
+                </div>`;
+                const items = state.deletedMovements.slice().reverse().map(m => {
+                    const isSale = m.type === 'venta', isIn = m.type === 'entrada';
+                    const badgeClass = isSale ? 'bg-brand-100 text-brand-700' : isIn ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
+                    const sign = m.type === 'salida' ? '-' : '+';
+                    const useCustomRate = m.rateType === 'custom' && Number(m.rateValue) > 0;
+                    const bsText = fmtBs(m.amount, m.rateType || state.activeRate, useCustomRate ? m.rateValue : null);
+                    return `
+                        <div class="anim-card-in bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${badgeClass}">${m.type}</span>
+                                    <span class="text-[11px] text-slate-400 font-medium">${formatDateES(m.date)}</span>
+                                    <span class="text-[10px] font-bold bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-md">Eliminado</span>
+                                </div>
+                                <p class="text-sm font-bold text-slate-600 line-through mt-1 truncate">${escapeHTML(m.concept)}</p>
+                            </div>
+                            <div class="text-right shrink-0 flex items-center gap-2">
+                                <div>
+                                    <p class="text-sm font-extrabold text-slate-500">${sign}${fmtUSD(m.amount)}</p>
+                                    <p class="text-[10px] text-slate-400">${bsText}</p>
+                                </div>
+                                <button type="button" onclick="restoreMovement('${m.id}')" class="px-2.5 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1" title="Restaurar a caja"><i class="fa-solid fa-rotate-left text-[10px]"></i><span class="hidden sm:inline">Restaurar</span></button>
+                                <button type="button" onclick="deleteMovementPermanent('${m.id}')" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center" title="Eliminar definitivamente"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                list.innerHTML = header + items;
+                return;
+            }
+
             const filtered = state.movements.filter(m => currentMovFilter === 'todos' || m.type === currentMovFilter);
             if (filtered.length === 0) {
                 list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">No hay movimientos registrados.</div>`;
@@ -2454,12 +2550,13 @@
                             <p class="text-sm font-bold text-slate-900 mt-1 truncate">${escapeHTML(m.concept)}</p>
                             ${isSale && profitNum !== 0 ? `<p class="text-[11px] font-semibold ${profitNum < 0 ? 'text-rose-600' : 'text-emerald-600'}">${profitNum < 0 ? 'Pérdida' : 'Ganancia'}: ${fmtUSD(profitNum)}</p>` : ''}
                         </div>
-                        <div class="text-right shrink-0 flex items-center gap-2">
+                        <div class="text-right shrink-0 flex items-center gap-1.5">
                             <div>
                                 <p class="text-sm font-extrabold ${colorText}">${sign}${fmtUSD(m.amount)}</p>
                                 <p class="text-[10px] text-slate-500">${bsText}</p>
                             </div>
                             ${isSale ? `<button type="button" onclick="copyReceipt('${m.id}')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 flex items-center justify-center" title="Copiar comprobante para WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>` : ''}
+                            <button type="button" onclick="deleteMovement('${m.id}')" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center" title="Eliminar (enviar a papelera)"><i class="fa-solid fa-trash-can text-xs"></i></button>
                         </div>
                     </div>
                 `;
@@ -3758,6 +3855,7 @@
             const clearPersonal = !!document.getElementById('clearPersonalToo')?.checked;
             state.products = [];
             state.movements = [];
+            state.deletedMovements = [];
             state.debtors = [];
             if (resetName) {
                 state.businessName = DEFAULT_BUSINESS_NAME;
@@ -3820,8 +3918,8 @@
             document.querySelectorAll('.mov-filter-btn').forEach(btn => btn.addEventListener('click', () => {
                 currentMovFilter = btn.dataset.movFilter;
                 document.querySelectorAll('.mov-filter-btn').forEach(b => b.className = b.dataset.movFilter === currentMovFilter
-                    ? 'mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap'
-                    : 'mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap');
+                    ? 'mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap inline-flex items-center gap-1.5'
+                    : 'mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap inline-flex items-center gap-1.5');
                 renderMovements();
             }));
 
@@ -4354,6 +4452,7 @@
                     state.rates = remote.rates ?? state.rates;
                     state.products = Array.isArray(remote.products) ? remote.products : state.products;
                     state.movements = Array.isArray(remote.movements) ? remote.movements : state.movements;
+                    state.deletedMovements = Array.isArray(remote.deletedMovements) ? remote.deletedMovements : (Array.isArray(state.deletedMovements) ? state.deletedMovements : []);
                     state.debtors = Array.isArray(remote.debtors) ? remote.debtors : state.debtors;
                     if (remote.personal && typeof remote.personal === "object") {
                         state.personal = remote.personal;
