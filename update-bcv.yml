@@ -1,0 +1,113 @@
+name: Actualizar Tasas BCV
+
+on:
+  schedule:
+    # Ejecuta cada hora, 24/7 (UTC)
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-bcv:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Obtener tasas oficiales desde bcv.org.ve
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import json
+          import re
+          import ssl
+          import urllib.request
+          from pathlib import Path
+
+          URL = "https://www.bcv.org.ve/"
+          ctx = ssl.create_default_context()
+          ctx.check_hostname = False
+          ctx.verify_mode = ssl.CERT_NONE
+
+          req = urllib.request.Request(
+              URL,
+              headers={
+                  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+                  "Accept-Language": "es-VE,es;q=0.9",
+              },
+          )
+
+          with urllib.request.urlopen(req, context=ctx, timeout=30) as resp:
+              html = resp.read().decode("utf-8", errors="ignore")
+
+          def parse_ve_number(raw: str) -> float:
+              cleaned = re.sub(r"[^\d,.]", "", raw).replace(".", "").replace(",", ".")
+              return float(cleaned)
+
+          def extract_currency(block_id: str) -> float:
+              m = re.search(rf'id="{block_id}"[\s\S]{{0,1200}}?<strong[^>]*>\s*([\d.,]+)\s*</strong>', html, re.IGNORECASE)
+              if not m:
+                  raise ValueError(f"No se encontró id={block_id} en bcv.org.ve")
+              val = parse_ve_number(m.group(1))
+              if val <= 0:
+                  raise ValueError(f"Valor inválido para {block_id}: {val}")
+              return val
+
+          usd = extract_currency("dolar")
+          eur = extract_currency("euro")
+
+          date_m = re.search(
+              r'Fecha\s+Valor\s*:?\s*<span[^>]*content="([^"]+)"[^>]*class="date-display-single"[^>]*>([^<]+)</span>',
+              html,
+              re.IGNORECASE,
+          )
+          if not date_m:
+              date_m = re.search(
+                  r'Fecha\s+Valor\s*:?\s*<span[^>]*class="date-display-single"[^>]*content="([^"]+)"[^>]*>([^<]+)</span>',
+                  html,
+                  re.IGNORECASE,
+              )
+
+          fecha_iso = date_m.group(1)[:10] if date_m else ""
+          fecha_texto = re.sub(r"\s+", " ", date_m.group(2)).strip() if date_m else fecha_iso
+
+          out_path = Path("tasas-bcv.json")
+          previous = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else {}
+
+          data = {
+              "usd": round(usd, 4),
+              "eur": round(eur, 4),
+              "usdRaw": usd,
+              "eurRaw": eur,
+              "fechaValor": fecha_texto,
+              "fechaValorISO": fecha_iso,
+              "updatedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "source": "bcv.org.ve",
+          }
+
+          # Solo reescribir si cambió la tasa o la fecha valor (evita commits vacíos)
+          changed = (
+              previous.get("usd") != data["usd"]
+              or previous.get("eur") != data["eur"]
+              or previous.get("fechaValorISO") != data["fechaValorISO"]
+          )
+          if not out_path.exists() or changed:
+              out_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+              print("ACTUALIZADO:", json.dumps(data, ensure_ascii=False))
+          else:
+              print("SIN CAMBIOS:", json.dumps(data, ensure_ascii=False))
+          PY
+
+      - name: Guardar cambios en el repositorio
+        run: |
+          if [ -n "$(git status --porcelain tasas-bcv.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add tasas-bcv.json
+            git commit -m "chore: actualizar tasas BCV oficiales"
+            git push
+          else
+            echo "Sin cambios en tasas-bcv.json"
+          fi

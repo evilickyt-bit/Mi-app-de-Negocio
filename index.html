@@ -96,6 +96,84 @@
         </div>
     </div>
 
+    <!-- ================= PANTALLA DE ACCESO: 2 MODOS (NEGOCIO / PERSONAL) ================= -->
+    <div id="modeHub" class="fixed inset-0 z-[45] bg-slate-950 text-white flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md space-y-5 py-4">
+            <div class="text-center space-y-2">
+                <img src="./icon-192.png?v=2" alt="Logo" class="w-16 h-16 mx-auto rounded-2xl object-cover shadow-lg ring-1 ring-white/15">
+                <h2 id="hubBusinessTitle" class="text-xl font-extrabold tracking-tight leading-tight">Gestión Financiera Pro</h2>
+                <p class="text-xs text-slate-400">Elige qué área quieres abrir ahora</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3">
+                <!-- Acceso 1: Mi Negocio -->
+                <button type="button" onclick="enterMode('negocio')" class="group text-left bg-gradient-to-br from-brand-700/90 to-brand-900 border border-brand-500/40 hover:border-brand-400 rounded-3xl p-5 shadow-xl transition active:scale-[0.99]">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-store"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 id="hubBizCardTitle" class="text-base font-extrabold text-white truncate">Mi Negocio</h3>
+                                <p class="text-[11px] text-brand-100 mt-0.5">Inventario, ventas, caja, clientes y deudores</p>
+                            </div>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-white/10 group-hover:bg-white/20 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-white/15 text-[11px]">
+                        <div>
+                            <span class="text-brand-200 block text-[10px] uppercase font-bold">Ventas</span>
+                            <span id="hubBizSales" class="font-extrabold text-sm text-white">$0.00</span>
+                        </div>
+                        <div>
+                            <span class="text-brand-200 block text-[10px] uppercase font-bold">Por cobrar</span>
+                            <span id="hubBizReceivable" class="font-extrabold text-sm text-amber-300">$0.00</span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Acceso 2: Gastos Personales -->
+                <button type="button" onclick="enterMode('personal')" class="group text-left bg-gradient-to-br from-emerald-700/90 to-teal-900 border border-emerald-500/40 hover:border-emerald-400 rounded-3xl p-5 shadow-xl transition active:scale-[0.99]">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-base font-extrabold text-white truncate">Gastos Personales</h3>
+                                <p class="text-[11px] text-emerald-100 mt-0.5">Sueldo, extras, gastos, créditos, ahorro y % semanal</p>
+                            </div>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-white/10 group-hover:bg-white/20 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-white/15 text-[11px]">
+                        <div>
+                            <span class="text-emerald-200 block text-[10px] uppercase font-bold">Gasto esta sem.</span>
+                            <span id="hubPersWeekSpend" class="font-extrabold text-sm text-white">$0.00</span>
+                        </div>
+                        <div>
+                            <span class="text-emerald-200 block text-[10px] uppercase font-bold">Plan ahorro</span>
+                            <span id="hubPersSavingsPct" class="font-extrabold text-sm text-amber-300">0%</span>
+                        </div>
+                    </div>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-center gap-3 text-[11px] text-slate-400">
+                <span id="hubRateSummary" class="bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full">
+                    BCV: Bs 0.00 · EUR: Bs 0.00
+                </span>
+                <button type="button" onclick="syncBcvRates({ force: true })" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-emerald-400 px-3 py-1.5 rounded-full font-bold transition">
+                    <i class="fa-solid fa-arrows-rotate mr-1"></i>Actualizar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= BARRA SUPERIOR Y TASAS ================= -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
         <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
@@ -116,10 +194,16 @@
                         </div>
                     </div>
 
-                    <!-- Botón Ajustes / Respaldo en móvil -->
-                    <button onclick="openSettingsModal()" class="md:hidden w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0" title="Ajustes y Respaldo">
-                        <i class="fa-solid fa-gear"></i>
-                    </button>
+                    <!-- Botones rápidos móvil: Cambiar modo + Ajustes -->
+                    <div class="flex items-center gap-1.5 md:hidden shrink-0">
+                        <button type="button" onclick="openModeHub()" class="h-9 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1" title="Cambiar entre Negocio y Personal">
+                            <i class="fa-solid fa-repeat text-[10px]"></i>
+                            <span>Área</span>
+                        </button>
+                        <button onclick="openSettingsModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center" title="Ajustes y Respaldo">
+                            <i class="fa-solid fa-gear"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Panel Rápido de Tasas de Cambio -->
@@ -156,6 +240,12 @@
                         <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
                     </a>
 
+                    <!-- Botón Cambiar Área (desktop) -->
+                    <button type="button" onclick="openModeHub()" class="hidden md:flex bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl items-center gap-1.5 shrink-0 transition" title="Cambiar entre Mi Negocio y Gastos Personales">
+                        <i class="fa-solid fa-repeat text-[10px]"></i>
+                        <span>Cambiar</span>
+                    </button>
+
                     <!-- Botón Ajustes / Respaldo en desktop -->
                     <button onclick="openSettingsModal()" class="hidden md:flex w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 items-center justify-center shrink-0 transition" title="Tasas, Respaldo y Ajustes">
                         <i class="fa-solid fa-gear"></i>
@@ -163,8 +253,8 @@
                 </div>
             </div>
 
-            <!-- Navegación Desktop (oculta en móvil porque usa barra inferior) -->
-            <nav class="hidden md:flex items-center gap-2 mt-3 pt-2 border-t border-slate-100">
+            <!-- Navegación Desktop: Mi Negocio -->
+            <nav id="businessDesktopNav" class="hidden md:flex items-center gap-2 mt-3 pt-2 border-t border-slate-100">
                 <button data-tab="inicio" class="desktop-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-brand-600 text-white shadow-sm">
                     <i class="fa-solid fa-house"></i> Inicio
                 </button>
@@ -179,11 +269,24 @@
                     <span id="desktopDueBadge" class="hidden bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">0</span>
                 </button>
             </nav>
+
+            <!-- Navegación Desktop: Gastos Personales -->
+            <nav id="personalDesktopNav" class="hidden items-center gap-2 mt-3 pt-2 border-t border-slate-100">
+                <button data-ptab="p-resumen" class="p-desktop-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm">
+                    <i class="fa-solid fa-chart-pie"></i> Resumen
+                </button>
+                <button data-ptab="p-movimientos" class="p-desktop-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-right-left"></i> Ingresos y Gastos
+                </button>
+                <button data-ptab="p-ahorro" class="p-desktop-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-piggy-bank"></i> Ahorro y Créditos
+                </button>
+            </nav>
         </div>
     </header>
 
-    <!-- ================= CONTENIDO PRINCIPAL ================= -->
-    <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-4">
+    <!-- ================= CONTENIDO PRINCIPAL: MI NEGOCIO ================= -->
+    <main id="businessMain" class="max-w-6xl mx-auto px-3 sm:px-6 pt-4">
 
         <!-- ================= PESTAÑA 1: INICIO / DASHBOARD ================= -->
         <section id="tab-inicio" class="tab-content space-y-5">
@@ -405,8 +508,246 @@
 
     </main>
 
-    <!-- ================= BARRA DE NAVEGACIÓN INFERIOR (MÓVIL) ================= -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+    <!-- ================= CONTENIDO PRINCIPAL: GASTOS PERSONALES ================= -->
+    <main id="personalMain" class="hidden max-w-6xl mx-auto px-3 sm:px-6 pt-4">
+
+        <!-- PERSONAL TAB 1: RESUMEN -->
+        <section id="ptab-p-resumen" class="ptab-content space-y-5">
+            <!-- Encabezado / Acciones Rápidas -->
+            <div class="bg-gradient-to-br from-emerald-700 to-teal-900 text-white rounded-3xl p-4 sm:p-5 shadow-md space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <p class="text-[11px] font-bold text-emerald-200 uppercase">Finanzas Personales</p>
+                        <h2 class="text-lg font-extrabold leading-tight">Tu Control Diario y Plan de Ahorro</h2>
+                    </div>
+                    <button type="button" onclick="importBusinessProfitToPersonal()" class="bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-store"></i> Traer ganancia negocio
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="openPersonalEntryModal('ingreso')" class="bg-white text-emerald-900 hover:bg-emerald-50 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm">
+                        <i class="fa-solid fa-plus-circle text-emerald-600"></i> Ingreso
+                    </button>
+                    <button type="button" onclick="openPersonalEntryModal('gasto')" class="bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm">
+                        <i class="fa-solid fa-minus-circle"></i> Gasto
+                    </button>
+                    <button type="button" onclick="openPersonalEntryModal('ahorro')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm">
+                        <i class="fa-solid fa-piggy-bank"></i> Ahorrar
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPIs Personales -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase">Ingresos</span>
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-arrow-down"></i></span>
+                    </div>
+                    <p id="pKpiIncomeUSD" class="text-xl sm:text-2xl font-extrabold text-emerald-700">$0.00</p>
+                    <p id="pKpiIncomeBs" class="text-xs font-semibold text-slate-500 mt-0.5">Bs 0,00</p>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase">Gastos</span>
+                        <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm"><i class="fa-solid fa-receipt"></i></span>
+                    </div>
+                    <p id="pKpiExpenseUSD" class="text-xl sm:text-2xl font-extrabold text-rose-600">$0.00</p>
+                    <p id="pKpiExpenseBs" class="text-xs font-semibold text-slate-500 mt-0.5">Bs 0,00</p>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase">Créditos Pend.</span>
+                        <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-credit-card"></i></span>
+                    </div>
+                    <p id="pKpiCreditsUSD" class="text-xl sm:text-2xl font-extrabold text-amber-600">$0.00</p>
+                    <p id="pKpiCreditsBs" class="text-xs font-semibold text-slate-500 mt-0.5">Bs 0,00</p>
+                </div>
+                <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-slate-300 uppercase">Disponible Real</span>
+                        <span class="w-8 h-8 rounded-xl bg-white/15 text-emerald-300 flex items-center justify-center text-sm"><i class="fa-solid fa-wallet"></i></span>
+                    </div>
+                    <p id="pKpiAvailableUSD" class="text-xl sm:text-2xl font-extrabold">$0.00</p>
+                    <p id="pKpiAvailableBs" class="text-xs font-semibold text-emerald-300 mt-0.5">Bs 0,00</p>
+                </div>
+            </div>
+
+            <!-- Comparativa Semanal (%) + Compromiso con Créditos -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-column text-emerald-600"></i> Comparativa Semanal de Gastos (%)
+                            </h3>
+                            <p class="text-[11px] text-slate-500">Últimos 7 días vs. los 7 días anteriores (incluye créditos pendientes)</p>
+                        </div>
+                        <span id="pWeekDeltaBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                            0% vs semana ant.
+                        </span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <!-- Semana actual -->
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-slate-700">Esta semana (últ. 7 días)</span>
+                                <span id="pWeekCurrLabel" class="font-extrabold text-slate-900">$0.00 · Bs 0,00</span>
+                            </div>
+                            <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="pWeekCurrBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Semana anterior -->
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-slate-500">Semana anterior (días 8–14)</span>
+                                <span id="pWeekPrevLabel" class="font-extrabold text-slate-600">$0.00 · Bs 0,00</span>
+                            </div>
+                            <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="pWeekPrevBar" class="h-full bg-slate-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- % del ingreso comprometido considerando créditos -->
+                    <div class="border-t border-slate-100 pt-3 space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-slate-700">Porcentaje comprometido (gastos + créditos pendientes)</span>
+                            <span id="pCommitPctLabel" class="font-extrabold text-slate-900">0%</span>
+                        </div>
+                        <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="pCommitBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">% Gasto</p>
+                                <p id="pSpendPctCard" class="text-xs font-extrabold text-rose-600 mt-0.5">0%</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">% Créditos</p>
+                                <p id="pCreditPctCard" class="text-xs font-extrabold text-amber-600 mt-0.5">0%</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">% Libre</p>
+                                <p id="pFreePctCard" class="text-xs font-extrabold text-emerald-600 mt-0.5">100%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plan de Ahorro (resumen) -->
+                <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-piggy-bank text-amber-500"></i> Plan de Ahorro
+                                </h3>
+                                <p id="pSavingsLabel" class="text-[11px] text-slate-500">Meta de ahorro</p>
+                            </div>
+                            <button type="button" onclick="openPersonalSavingsModal()" class="text-[11px] font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 px-2.5 py-1.5 rounded-xl transition">
+                                <i class="fa-solid fa-pen mr-1"></i>Meta
+                            </button>
+                        </div>
+
+                        <div class="flex items-end justify-between">
+                            <div>
+                                <p id="pSavingsCurrUSD" class="text-2xl font-extrabold text-slate-900">$0.00</p>
+                                <p id="pSavingsGoalText" class="text-[11px] text-slate-500">de $0.00 objetivo</p>
+                            </div>
+                            <span id="pSavingsPctBig" class="text-xl font-extrabold text-emerald-600">0%</span>
+                        </div>
+
+                        <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="pSavingsBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+
+                        <div id="pSavingsSuggestion" class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-900 leading-relaxed">
+                            Configura tu meta de ahorro para ver cuánto ahorrar cada semana.
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="openPersonalEntryModal('ahorro')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs py-2.5 rounded-xl transition">
+                            + Aportar ahorro
+                        </button>
+                        <button type="button" onclick="openPersonalCreditModal()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 rounded-xl transition">
+                            + Crédito / deuda
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PERSONAL TAB 2: INGRESOS Y GASTOS -->
+        <section id="ptab-p-movimientos" class="ptab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Ingresos, Gastos y Ahorros</h2>
+                    <p class="text-xs text-slate-500">Sueldo, ganancias del negocio, trabajos extras, servicios, comida y deudas</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openPersonalEntryModal('ingreso')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Ingreso
+                    </button>
+                    <button type="button" onclick="openPersonalEntryModal('gasto')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-minus"></i> Gasto
+                    </button>
+                    <button type="button" onclick="importBusinessProfitToPersonal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5" title="Traer ganancia neta de Mi Negocio">
+                        <i class="fa-solid fa-store"></i><span class="hidden sm:inline">Ganancia</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <button type="button" data-pfilter="todos" class="p-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap">Todos</button>
+                <button type="button" data-pfilter="ingreso" class="p-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Ingresos</button>
+                <button type="button" data-pfilter="gasto" class="p-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Gastos</button>
+                <button type="button" data-pfilter="ahorro" class="p-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap">Ahorros</button>
+            </div>
+
+            <div id="personalEntriesList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- PERSONAL TAB 3: AHORRO Y CRÉDITOS -->
+        <section id="ptab-p-ahorro" class="ptab-content hidden space-y-5">
+            <!-- Créditos y Deudas Personales -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Mis Créditos y Deudas Pendientes</h2>
+                        <p class="text-xs text-slate-500">Se descuentan en tu % comprometido y al pagar una cuota se registra el gasto automáticamente</p>
+                    </div>
+                    <button type="button" onclick="openPersonalCreditModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-plus"></i> Nuevo crédito
+                    </button>
+                </div>
+                <div id="personalCreditsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Plan de Ahorro Detallado -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Detalle del Plan de Ahorro</h2>
+                        <p id="pSavingsDetailSub" class="text-xs text-slate-500">Define cuánto quieres reunir y en cuántas semanas</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openPersonalSavingsModal()" class="bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold px-3 py-2 rounded-xl">Configurar</button>
+                        <button type="button" onclick="openPersonalEntryModal('ahorro')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-3 py-2 rounded-xl">+ Aportar</button>
+                    </div>
+                </div>
+                <div id="personalSavingsHistory" class="space-y-2"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= BARRA DE NAVEGACIÓN INFERIOR (MÓVIL): MI NEGOCIO ================= -->
+    <nav id="businessBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
         <button data-tab="inicio" class="mobile-tab-btn flex flex-col items-center gap-0.5 text-brand-600 px-3 py-1 rounded-xl">
             <i class="fa-solid fa-house text-lg"></i>
             <span class="text-[10px] font-bold">Inicio</span>
@@ -426,7 +767,126 @@
         </button>
     </nav>
 
+    <!-- ================= BARRA DE NAVEGACIÓN INFERIOR (MÓVIL): GASTOS PERSONALES ================= -->
+    <nav id="personalBottomNav" class="hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 py-2 items-center justify-around z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+        <button data-ptab="p-resumen" class="p-mobile-tab-btn flex flex-col items-center gap-0.5 text-emerald-600 px-3 py-1 rounded-xl">
+            <i class="fa-solid fa-chart-pie text-lg"></i>
+            <span class="text-[10px] font-bold">Resumen</span>
+        </button>
+        <button data-ptab="p-movimientos" class="p-mobile-tab-btn flex flex-col items-center gap-0.5 text-slate-500 px-3 py-1 rounded-xl">
+            <i class="fa-solid fa-right-left text-lg"></i>
+            <span class="text-[10px] font-bold">Movimientos</span>
+        </button>
+        <button data-ptab="p-ahorro" class="p-mobile-tab-btn flex flex-col items-center gap-0.5 text-slate-500 px-3 py-1 rounded-xl">
+            <i class="fa-solid fa-piggy-bank text-lg"></i>
+            <span class="text-[10px] font-bold">Ahorro/Créditos</span>
+        </button>
+    </nav>
+
     <!-- ================= MODALES ================= -->
+
+    <!-- Modal: Movimiento Personal (Ingreso / Gasto / Ahorro) -->
+    <div id="personalEntryModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="pEntryModalTitle" class="text-base font-extrabold text-slate-900">Registrar Movimiento Personal</h3>
+                <button type="button" onclick="closeModal('personalEntryModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="personalEntryForm" class="space-y-3" onsubmit="event.preventDefault(); savePersonalEntry();">
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button type="button" data-petype="ingreso" class="p-etype-btn py-2 rounded-lg text-xs font-bold transition bg-white shadow-sm text-emerald-700">Ingreso</button>
+                    <button type="button" data-petype="gasto" class="p-etype-btn py-2 rounded-lg text-xs font-bold transition text-slate-500">Gasto</button>
+                    <button type="button" data-petype="ahorro" class="p-etype-btn py-2 rounded-lg text-xs font-bold transition text-slate-500">Ahorro</button>
+                </div>
+                <input type="hidden" id="pEntryType" value="ingreso">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Categoría</label>
+                    <select id="pEntryCategory" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold bg-white"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Concepto / Detalle</label>
+                    <input type="text" id="pEntryConcept" required placeholder="Ej: Quincena, mercado, electricidad..." class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Monto (USD)</label>
+                        <input type="number" id="pEntryAmount" required step="0.01" min="0.01" placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Fecha</label>
+                        <input type="date" id="pEntryDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Crédito / Deuda Personal -->
+    <div id="personalCreditModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold text-slate-900">Nuevo Crédito o Deuda Personal</h3>
+                <button type="button" onclick="closeModal('personalCreditModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="personalCreditForm" class="space-y-3" onsubmit="event.preventDefault(); savePersonalCredit();">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nombre de la deuda / crédito</label>
+                    <input type="text" id="pCreditTitle" required placeholder="Ej: Tarjeta, préstamo, teléfono, alquiler" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Total deuda ($)</label>
+                        <input type="number" id="pCreditTotal" required step="0.01" min="0.01" placeholder="100.00" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Ya pagado ($)</label>
+                        <input type="number" id="pCreditPaid" step="0.01" min="0" value="0" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">N.º de cuotas restantes</label>
+                        <input type="number" id="pCreditInstallments" min="1" value="4" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Próximo pago</label>
+                        <input type="date" id="pCreditDue" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-medium">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-sm">Guardar Crédito</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Configurar Plan de Ahorro -->
+    <div id="personalSavingsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-piggy-bank text-amber-500"></i> Meta de Ahorro
+                </h3>
+                <button type="button" onclick="closeModal('personalSavingsModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="personalSavingsForm" class="space-y-3" onsubmit="event.preventDefault(); savePersonalSavingsPlan();">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nombre de la meta</label>
+                    <input type="text" id="pGoalLabel" maxlength="50" placeholder="Ej: Fondo de emergencia, moto, viaje" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Meta ($ USD)</label>
+                        <input type="number" id="pGoalAmount" required step="0.01" min="1" placeholder="500.00" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Plazo (semanas)</label>
+                        <input type="number" id="pGoalWeeks" required min="1" max="520" value="12" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold py-3 rounded-xl text-sm">Guardar Plan</button>
+            </form>
+        </div>
+    </div>
 
     <!-- Modal: Producto (Agregar / Editar) -->
     <div id="productModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -742,10 +1202,16 @@
                 Se conservan tus tasas de cambio (BCV/USDT/EUR) y el nombre de tu negocio.
             </div>
 
-            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
-                <input type="checkbox" id="clearResetName" class="w-4 h-4 accent-rose-600">
-                <span>También restablecer el nombre del negocio</span>
-            </label>
+            <div class="space-y-2">
+                <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                    <input type="checkbox" id="clearResetName" class="w-4 h-4 accent-rose-600">
+                    <span>También restablecer el nombre del negocio</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                    <input type="checkbox" id="clearPersonalToo" class="w-4 h-4 accent-rose-600">
+                    <span>También borrar datos de Gastos Personales</span>
+                </label>
+            </div>
 
             <div class="grid grid-cols-2 gap-2 pt-1">
                 <button type="button" onclick="closeModal('clearBusinessModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">
@@ -819,6 +1285,26 @@
         const DEFAULT_BUSINESS_NAME = 'Gestión Financiera Pro';
         const DEFAULT_BUSINESS_TAGLINE = 'Inventario, Caja y Cobros';
 
+        function getDefaultPersonal() {
+            return {
+                entries: [],
+                credits: [],
+                savingsPlan: { goal: 0, weeks: 12, label: 'Meta de ahorro' }
+            };
+        }
+
+        function ensurePersonalState(obj) {
+            if (!obj.personal || typeof obj.personal !== 'object') {
+                obj.personal = getDefaultPersonal();
+                return;
+            }
+            if (!Array.isArray(obj.personal.entries)) obj.personal.entries = [];
+            if (!Array.isArray(obj.personal.credits)) obj.personal.credits = [];
+            if (!obj.personal.savingsPlan || typeof obj.personal.savingsPlan !== 'object') {
+                obj.personal.savingsPlan = { goal: 0, weeks: 12, label: 'Meta de ahorro' };
+            }
+        }
+
         function getDefaultData() {
             const today = getTodayStr();
             return {
@@ -847,12 +1333,15 @@
                             { id: 'i2', num: 2, dueDate: addDaysStr(today, 15), amount: 15.00, paid: false }
                         ]
                     }
-                ]
+                ],
+                personal: getDefaultPersonal()
             };
         }
 
         let state = loadState();
         let currentMovFilter = 'todos';
+        let currentMode = null; // 'negocio' | 'personal'
+        let currentPersonalFilter = 'todos';
 
         function getBusinessName() {
             const name = (state && typeof state.businessName === 'string') ? state.businessName.trim() : '';
@@ -873,6 +1362,7 @@
                         if (typeof parsed.businessTagline !== 'string' || !parsed.businessTagline.trim()) parsed.businessTagline = DEFAULT_BUSINESS_TAGLINE;
                         if (typeof parsed.autoSyncBcv !== 'boolean') parsed.autoSyncBcv = true;
                         if (!parsed.ratesMeta || typeof parsed.ratesMeta !== 'object') parsed.ratesMeta = null;
+                        ensurePersonalState(parsed);
                         return parsed;
                     }
                 }
@@ -938,19 +1428,26 @@
             const h = document.getElementById('headerBusinessName');
             const sub = document.getElementById('headerBusinessSubtitle');
             const authTitle = document.getElementById('authBusinessTitle');
+            const hubTitle = document.getElementById('hubBusinessTitle');
+            const hubCardTitle = document.getElementById('hubBizCardTitle');
             if (h) h.textContent = name;
-            if (sub) sub.textContent = tagline;
+            if (sub) sub.textContent = currentMode === 'personal' ? 'Gastos Personales, Ahorro y Créditos' : tagline;
             if (authTitle) authTitle.textContent = name;
+            if (hubTitle) hubTitle.textContent = name;
+            if (hubCardTitle) hubCardTitle.textContent = name === DEFAULT_BUSINESS_NAME ? 'Mi Negocio' : name;
             document.title = name === DEFAULT_BUSINESS_NAME ? DEFAULT_BUSINESS_NAME : `${name} · ${DEFAULT_BUSINESS_NAME}`;
         }
 
         function renderAll() {
+            ensurePersonalState(state);
             renderBusinessHeader();
             renderHeaderRates();
             renderDashboard();
             renderInventory();
             renderMovements();
             renderDebtors();
+            renderPersonalAll();
+            renderModeHub();
         }
 
         function renderBcvMeta() {
@@ -1447,6 +1944,7 @@
                         if (typeof parsed.businessTagline !== 'string' || !parsed.businessTagline.trim()) parsed.businessTagline = getBusinessTagline();
                         if (typeof parsed.autoSyncBcv !== 'boolean') parsed.autoSyncBcv = true;
                         if (!parsed.ratesMeta || typeof parsed.ratesMeta !== 'object') parsed.ratesMeta = null;
+                        ensurePersonalState(parsed);
                         state = parsed;
                         saveState(); renderAll(); closeModal('settingsModal'); showToast('Datos importados con éxito');
                     }
@@ -1455,14 +1953,481 @@
             reader.readAsText(file);
         }
 
+        // ================= LÓGICA: SELECTOR DE 2 MODOS Y GASTOS PERSONALES =================
+        const PERSONAL_CATEGORIES = {
+            ingreso: ['Sueldo', 'Ganancia negocio', 'Trabajo extra', 'Venta / Comisión', 'Otros ingresos'],
+            gasto: ['Comida / Mercado', 'Servicios', 'Deudas / Créditos', 'Transporte', 'Salud', 'Hogar / Alquiler', 'Otros gastos'],
+            ahorro: ['Ahorro general', 'Fondo de emergencia', 'Meta personal']
+        };
+
+        function escapeHTML(str) {
+            return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function enterMode(mode) {
+            currentMode = mode === 'personal' ? 'personal' : 'negocio';
+            const hub = document.getElementById('modeHub');
+            const bizMain = document.getElementById('businessMain');
+            const persMain = document.getElementById('personalMain');
+            const bizDesk = document.getElementById('businessDesktopNav');
+            const persDesk = document.getElementById('personalDesktopNav');
+            const bizMob = document.getElementById('businessBottomNav');
+            const persMob = document.getElementById('personalBottomNav');
+
+            hub?.classList.add('hidden');
+            if (currentMode === 'personal') {
+                bizMain?.classList.add('hidden');
+                persMain?.classList.remove('hidden');
+                bizDesk?.classList.add('hidden');
+                bizDesk?.classList.remove('md:flex');
+                persDesk?.classList.remove('hidden');
+                persDesk?.classList.add('hidden', 'md:flex');
+                bizMob?.classList.add('hidden');
+                bizMob?.classList.remove('flex');
+                persMob?.classList.remove('hidden');
+                persMob?.classList.add('flex', 'md:hidden');
+                switchPersonalTab('p-resumen');
+            } else {
+                persMain?.classList.add('hidden');
+                bizMain?.classList.remove('hidden');
+                persDesk?.classList.add('hidden');
+                persDesk?.classList.remove('md:flex');
+                bizDesk?.classList.remove('hidden');
+                bizDesk?.classList.add('hidden', 'md:flex');
+                persMob?.classList.add('hidden');
+                persMob?.classList.remove('flex');
+                bizMob?.classList.remove('hidden');
+                bizMob?.classList.add('flex', 'md:hidden');
+                switchTab('inicio');
+            }
+            renderBusinessHeader();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openModeHub() {
+            renderModeHub();
+            document.getElementById('modeHub')?.classList.remove('hidden');
+        }
+
+        function switchPersonalTab(tabId) {
+            document.querySelectorAll('.ptab-content').forEach(s => s.classList.add('hidden'));
+            const target = document.getElementById('ptab-' + tabId);
+            if (target) target.classList.remove('hidden');
+            document.querySelectorAll('.p-desktop-tab-btn').forEach(btn => {
+                const active = btn.dataset.ptab === tabId;
+                btn.className = active
+                    ? 'p-desktop-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-600 text-white shadow-sm'
+                    : 'p-desktop-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100';
+            });
+            document.querySelectorAll('.p-mobile-tab-btn').forEach(btn => {
+                const active = btn.dataset.ptab === tabId;
+                btn.className = active
+                    ? 'p-mobile-tab-btn flex flex-col items-center gap-0.5 text-emerald-600 px-3 py-1 rounded-xl'
+                    : 'p-mobile-tab-btn flex flex-col items-center gap-0.5 text-slate-500 px-3 py-1 rounded-xl';
+            });
+        }
+
+        function getPersonalStats() {
+            ensurePersonalState(state);
+            const entries = state.personal.entries;
+            const credits = state.personal.credits;
+            const today = getTodayStr();
+            const currWeekStart = addDaysStr(today, -6);   // Últimos 7 días (hoy incluido)
+            const prevWeekStart = addDaysStr(today, -13);  // Días 8–14 atrás
+            const prevWeekEnd = addDaysStr(today, -7);
+
+            let income = 0, expense = 0, savings = 0;
+            let weekCurrSpend = 0, weekPrevSpend = 0;
+
+            entries.forEach(e => {
+                const amt = Number(e.amount) || 0;
+                if (e.type === 'ingreso') income += amt;
+                else if (e.type === 'gasto') {
+                    expense += amt;
+                    if (e.date >= currWeekStart && e.date <= today) weekCurrSpend += amt;
+                    else if (e.date >= prevWeekStart && e.date <= prevWeekEnd) weekPrevSpend += amt;
+                } else if (e.type === 'ahorro') savings += amt;
+            });
+
+            const pendingCredits = credits.reduce((acc, c) => acc + Math.max(0, (Number(c.total) || 0) - (Number(c.paid) || 0)), 0);
+            const available = income - expense - pendingCredits - savings;
+
+            const goal = Number(state.personal.savingsPlan.goal) || 0;
+            const weeks = Math.max(1, parseInt(state.personal.savingsPlan.weeks) || 12);
+            const savingsPct = goal > 0 ? Math.min(100, (savings / goal) * 100) : 0;
+
+            // Variación % semana actual vs anterior
+            let weekDeltaPct = null;
+            if (weekPrevSpend > 0) {
+                weekDeltaPct = ((weekCurrSpend - weekPrevSpend) / weekPrevSpend) * 100;
+            } else if (weekCurrSpend > 0) {
+                weekDeltaPct = 100;
+            }
+
+            // % del ingreso comprometido considerando gastos + créditos pendientes
+            const baseIncome = income > 0 ? income : 0;
+            const spendPct = baseIncome > 0 ? (expense / baseIncome) * 100 : (expense > 0 ? 100 : 0);
+            const creditPct = baseIncome > 0 ? (pendingCredits / baseIncome) * 100 : (pendingCredits > 0 ? 100 : 0);
+            const commitPct = spendPct + creditPct;
+            const freePct = Math.max(0, 100 - commitPct);
+
+            return {
+                income, expense, savings, pendingCredits, available,
+                weekCurrSpend, weekPrevSpend, weekDeltaPct,
+                spendPct, creditPct, commitPct, freePct,
+                goal, weeks, savingsPct
+            };
+        }
+
+        function renderModeHub() {
+            const totalSales = state.movements.filter(m => m.type === 'venta').reduce((a, m) => a + (Number(m.amount) || 0), 0);
+            let receivable = 0;
+            state.debtors.forEach(d => d.installments.forEach(i => { if (!i.paid) receivable += (Number(i.amount) || 0); }));
+            const pStats = getPersonalStats();
+
+            const elSales = document.getElementById('hubBizSales');
+            const elRec = document.getElementById('hubBizReceivable');
+            const elWeek = document.getElementById('hubPersWeekSpend');
+            const elSav = document.getElementById('hubPersSavingsPct');
+            const elRate = document.getElementById('hubRateSummary');
+
+            if (elSales) elSales.textContent = fmtUSD(totalSales);
+            if (elRec) elRec.textContent = fmtUSD(receivable);
+            if (elWeek) elWeek.textContent = fmtUSD(pStats.weekCurrSpend);
+            if (elSav) elSav.textContent = `${Math.round(pStats.savingsPct)}%`;
+            if (elRate) elRate.textContent = `BCV: Bs ${Number(state.rates.bcv || 0).toFixed(2)} · EUR: Bs ${Number(state.rates.euro || 0).toFixed(2)}`;
+        }
+
+        function renderPersonalAll() {
+            ensurePersonalState(state);
+            const s = getPersonalStats();
+
+            const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+            setText('pKpiIncomeUSD', fmtUSD(s.income));
+            setText('pKpiIncomeBs', fmtBs(s.income));
+            setText('pKpiExpenseUSD', fmtUSD(s.expense));
+            setText('pKpiExpenseBs', fmtBs(s.expense));
+            setText('pKpiCreditsUSD', fmtUSD(s.pendingCredits));
+            setText('pKpiCreditsBs', fmtBs(s.pendingCredits));
+            setText('pKpiAvailableUSD', fmtUSD(s.available));
+            setText('pKpiAvailableBs', fmtBs(s.available));
+
+            // Comparativa semanal (%)
+            setText('pWeekCurrLabel', `${fmtUSD(s.weekCurrSpend)} · ${fmtBs(s.weekCurrSpend)}`);
+            setText('pWeekPrevLabel', `${fmtUSD(s.weekPrevSpend)} · ${fmtBs(s.weekPrevSpend)}`);
+            const maxWeek = Math.max(s.weekCurrSpend, s.weekPrevSpend, 1);
+            const currBar = document.getElementById('pWeekCurrBar');
+            const prevBar = document.getElementById('pWeekPrevBar');
+            if (currBar) currBar.style.width = `${s.weekCurrSpend > 0 ? Math.max(6, (s.weekCurrSpend / maxWeek) * 100) : 0}%`;
+            if (prevBar) prevBar.style.width = `${s.weekPrevSpend > 0 ? Math.max(6, (s.weekPrevSpend / maxWeek) * 100) : 0}%`;
+
+            const deltaBadge = document.getElementById('pWeekDeltaBadge');
+            if (deltaBadge) {
+                if (s.weekDeltaPct === null) {
+                    deltaBadge.textContent = 'Sin gastos aún';
+                    deltaBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+                } else if (s.weekPrevSpend === 0 && s.weekCurrSpend > 0) {
+                    deltaBadge.textContent = 'Nueva semana con gastos';
+                    deltaBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+                } else if (s.weekDeltaPct > 0.5) {
+                    deltaBadge.textContent = `+${s.weekDeltaPct.toFixed(0)}% más gasto`;
+                    deltaBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+                } else if (s.weekDeltaPct < -0.5) {
+                    deltaBadge.textContent = `${s.weekDeltaPct.toFixed(0)}% menos gasto`;
+                    deltaBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
+                } else {
+                    deltaBadge.textContent = '0% igual a la sem. ant.';
+                    deltaBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+                }
+            }
+
+            // % comprometido considerando créditos
+            setText('pCommitPctLabel', `${Math.round(s.commitPct)}%`);
+            setText('pSpendPctCard', `${Math.round(s.spendPct)}%`);
+            setText('pCreditPctCard', `${Math.round(s.creditPct)}%`);
+            setText('pFreePctCard', `${Math.round(s.freePct)}%`);
+            const commitBar = document.getElementById('pCommitBar');
+            if (commitBar) {
+                commitBar.style.width = `${Math.min(100, s.commitPct)}%`;
+                commitBar.className = s.commitPct >= 85
+                    ? 'h-full bg-rose-500 rounded-full transition-all duration-300'
+                    : s.commitPct >= 60
+                        ? 'h-full bg-amber-500 rounded-full transition-all duration-300'
+                        : 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+            }
+
+            // Plan de ahorro
+            const plan = state.personal.savingsPlan;
+            setText('pSavingsLabel', plan.label || 'Meta de ahorro');
+            setText('pSavingsCurrUSD', fmtUSD(s.savings));
+            setText('pSavingsGoalText', s.goal > 0 ? `de ${fmtUSD(s.goal)} (${fmtBs(s.goal)})` : 'Sin meta configurada');
+            setText('pSavingsPctBig', `${Math.round(s.savingsPct)}%`);
+            const savBar = document.getElementById('pSavingsBar');
+            if (savBar) savBar.style.width = `${s.savingsPct}%`;
+            setText('pSavingsDetailSub', s.goal > 0 ? `Meta: ${fmtUSD(s.goal)} en ${s.weeks} semanas (${fmtUSD(s.goal / s.weeks)}/sem)` : 'Define cuánto quieres reunir y en cuántas semanas');
+
+            const sugEl = document.getElementById('pSavingsSuggestion');
+            if (sugEl) {
+                if (s.goal <= 0) {
+                    sugEl.textContent = 'Configura tu meta de ahorro para calcular cuánto apartar cada semana.';
+                    sugEl.className = 'bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-900 leading-relaxed';
+                } else if (s.savings >= s.goal) {
+                    sugEl.textContent = '¡Felicidades! Ya alcanzaste tu meta de ahorro. Puedes crear una nueva cuando quieras.';
+                    sugEl.className = 'bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-[11px] text-emerald-900 font-bold leading-relaxed';
+                } else {
+                    const remaining = s.goal - s.savings;
+                    const perWeek = remaining / s.weeks;
+                    const note = s.available >= perWeek
+                        ? 'Tu disponible actual cubre esta cuota semanal.'
+                        : 'Cuida tus gastos variables o suma ingresos extras para alcanzarla.';
+                    sugEl.textContent = `Faltan ${fmtUSD(remaining)} · Ahorra aprox. ${fmtUSD(perWeek)}/semana (${fmtBs(perWeek)}). ${note}`;
+                    sugEl.className = 'bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-900 leading-relaxed';
+                }
+            }
+
+            // Lista de movimientos personales
+            const list = document.getElementById('personalEntriesList');
+            if (list) {
+                const filtered = state.personal.entries.filter(e => currentPersonalFilter === 'todos' || e.type === currentPersonalFilter);
+                if (filtered.length === 0) {
+                    list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">Aún no hay registros personales en esta vista.</div>`;
+                } else {
+                    list.innerHTML = filtered.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(e => {
+                        const isInc = e.type === 'ingreso', isSav = e.type === 'ahorro';
+                        const badge = isInc ? 'bg-emerald-100 text-emerald-700' : isSav ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700';
+                        const color = isInc ? 'text-emerald-600' : isSav ? 'text-amber-600' : 'text-rose-600';
+                        const sign = isInc ? '+' : isSav ? '★ ' : '-';
+                        return `
+                            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge}">${escapeHTML(e.category)}</span>
+                                        <span class="text-[10px] text-slate-400 font-medium">${formatDateES(e.date)}</span>
+                                    </div>
+                                    <p class="text-sm font-bold text-slate-900 mt-1 truncate">${escapeHTML(e.concept)}</p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <div class="text-right">
+                                        <p class="text-sm font-extrabold ${color}">${sign}${fmtUSD(e.amount)}</p>
+                                        <p class="text-[10px] text-slate-400">${fmtBs(e.amount, e.rateType || state.activeRate)}</p>
+                                    </div>
+                                    <button type="button" onclick="deletePersonalEntry('${e.id}')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition" title="Eliminar">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>`;
+                    }).join('');
+                }
+            }
+
+            // Créditos y deudas personales
+            const creditsList = document.getElementById('personalCreditsList');
+            if (creditsList) {
+                if (state.personal.credits.length === 0) {
+                    creditsList.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">No tienes créditos ni deudas personales registradas.</div>`;
+                } else {
+                    creditsList.innerHTML = state.personal.credits.map(c => {
+                        const total = Number(c.total) || 0;
+                        const paid = Math.min(total, Number(c.paid) || 0);
+                        const rem = Math.max(0, total - paid);
+                        const pct = total > 0 ? Math.min(100, (paid / total) * 100) : 0;
+                        const instCount = Math.max(1, parseInt(c.installments) || 1);
+                        const nextCuota = rem > 0 ? rem / instCount : 0;
+                        const done = rem <= 0.005;
+                        return `
+                            <div class="bg-white border ${done ? 'border-emerald-200' : 'border-slate-200'} rounded-2xl p-4 shadow-sm space-y-2.5">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <h4 class="text-sm font-extrabold text-slate-900 truncate">${escapeHTML(c.title)}</h4>
+                                        <p class="text-[11px] text-slate-500">
+                                            ${done ? 'Pagado por completo' : `Restan ${fmtUSD(rem)} (${fmtBs(rem)}) · ${instCount} cuota(s)`}
+                                            ${c.nextDueDate && !done ? ` · Próx: ${formatDateES(c.nextDueDate)}` : ''}
+                                        </p>
+                                    </div>
+                                    <button type="button" onclick="deletePersonalCredit('${c.id}')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                    </button>
+                                </div>
+                                <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full ${done ? 'bg-emerald-500' : 'bg-amber-500'} rounded-full" style="width:${pct}%"></div>
+                                </div>
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="text-slate-500">Pagado: <strong>${fmtUSD(paid)}</strong> / ${fmtUSD(total)}</span>
+                                    ${done
+                                        ? `<span class="text-emerald-600 font-bold"><i class="fa-solid fa-circle-check"></i> Saldado</span>`
+                                        : `<button type="button" onclick="payPersonalCreditInstallment('${c.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px]">Pagar cuota (${fmtUSD(nextCuota)})</button>`}
+                                </div>
+                            </div>`;
+                    }).join('');
+                }
+            }
+
+            // Historial de aportes de ahorro
+            const savHist = document.getElementById('personalSavingsHistory');
+            if (savHist) {
+                const savs = state.personal.entries.filter(e => e.type === 'ahorro').slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                if (savs.length === 0) {
+                    savHist.innerHTML = `<p class="text-xs text-slate-400 py-2">Todavía no has registrado aportes a tu plan de ahorro.</p>`;
+                } else {
+                    savHist.innerHTML = savs.map(e => `
+                        <div class="flex items-center justify-between bg-amber-50/70 border border-amber-100 rounded-xl px-3 py-2 text-xs">
+                            <div>
+                                <span class="font-bold text-slate-800">${escapeHTML(e.concept)}</span>
+                                <span class="text-[10px] text-slate-400 ml-1.5">${formatDateES(e.date)}</span>
+                            </div>
+                            <span class="font-extrabold text-amber-700">+${fmtUSD(e.amount)}</span>
+                        </div>`).join('');
+                }
+            }
+        }
+
+        function setPersonalEntryType(type) {
+            const t = PERSONAL_CATEGORIES[type] ? type : 'ingreso';
+            document.getElementById('pEntryType').value = t;
+            const sel = document.getElementById('pEntryCategory');
+            if (sel) {
+                sel.innerHTML = PERSONAL_CATEGORIES[t].map(cat => `<option value="${cat}">${cat}</option>`).join('');
+            }
+            const title = document.getElementById('pEntryModalTitle');
+            if (title) title.textContent = t === 'ingreso' ? 'Registrar Ingreso Personal' : t === 'ahorro' ? 'Registrar Aporte al Ahorro' : 'Registrar Gasto Personal';
+            document.querySelectorAll('.p-etype-btn').forEach(btn => {
+                const active = btn.dataset.petype === t;
+                btn.className = active
+                    ? `p-etype-btn py-2 rounded-lg text-xs font-bold transition bg-white shadow-sm ${t === 'ingreso' ? 'text-emerald-700' : t === 'ahorro' ? 'text-amber-700' : 'text-rose-700'}`
+                    : 'p-etype-btn py-2 rounded-lg text-xs font-bold transition text-slate-500';
+            });
+        }
+
+        function openPersonalEntryModal(type = 'ingreso', prefill = null) {
+            document.getElementById('pEntryConcept').value = prefill?.concept || '';
+            document.getElementById('pEntryAmount').value = prefill?.amount ? Number(prefill.amount).toFixed(2) : '';
+            document.getElementById('pEntryDate').value = getTodayStr();
+            setPersonalEntryType(type);
+            if (prefill?.category) {
+                const sel = document.getElementById('pEntryCategory');
+                if (sel) sel.value = prefill.category;
+            }
+            openModal('personalEntryModal');
+        }
+
+        function savePersonalEntry() {
+            ensurePersonalState(state);
+            const type = document.getElementById('pEntryType').value || 'ingreso';
+            const category = document.getElementById('pEntryCategory').value || 'Otros';
+            const concept = document.getElementById('pEntryConcept').value.trim();
+            const amount = parseFloat(document.getElementById('pEntryAmount').value) || 0;
+            const date = document.getElementById('pEntryDate').value || getTodayStr();
+            if (!concept || amount <= 0) return;
+            state.personal.entries.push({
+                id: 'pe_' + Date.now(),
+                type, category, concept, amount, date,
+                rateType: state.activeRate,
+                rateValue: getRateValue()
+            });
+            saveState(); renderAll(); closeModal('personalEntryModal');
+            showToast(type === 'ingreso' ? 'Ingreso guardado' : type === 'ahorro' ? 'Ahorro registrado' : 'Gasto registrado');
+        }
+
+        function deletePersonalEntry(id) {
+            ensurePersonalState(state);
+            state.personal.entries = state.personal.entries.filter(e => e.id !== id);
+            saveState(); renderAll(); showToast('Registro eliminado');
+        }
+
+        function importBusinessProfitToPersonal() {
+            const totalProfit = state.movements.reduce((acc, m) => acc + (m.type === 'venta' ? (Number(m.profit) || 0) : 0), 0);
+            if (totalProfit <= 0) {
+                showToast('Aún no hay ganancias registradas en Mi Negocio', true);
+                return;
+            }
+            openPersonalEntryModal('ingreso', {
+                category: 'Ganancia negocio',
+                concept: `Ganancia de ${getBusinessName()}`,
+                amount: totalProfit
+            });
+        }
+
+        function openPersonalCreditModal() {
+            document.getElementById('pCreditTitle').value = '';
+            document.getElementById('pCreditTotal').value = '';
+            document.getElementById('pCreditPaid').value = '0';
+            document.getElementById('pCreditInstallments').value = '4';
+            document.getElementById('pCreditDue').value = addDaysStr(getTodayStr(), 15);
+            openModal('personalCreditModal');
+        }
+
+        function savePersonalCredit() {
+            ensurePersonalState(state);
+            const title = document.getElementById('pCreditTitle').value.trim();
+            const total = parseFloat(document.getElementById('pCreditTotal').value) || 0;
+            const paid = Math.min(total, Math.max(0, parseFloat(document.getElementById('pCreditPaid').value) || 0));
+            const installments = Math.max(1, parseInt(document.getElementById('pCreditInstallments').value) || 1);
+            const nextDueDate = document.getElementById('pCreditDue').value || '';
+            if (!title || total <= 0) return;
+            state.personal.credits.push({ id: 'pc_' + Date.now(), title, total, paid, installments, nextDueDate });
+            saveState(); renderAll(); closeModal('personalCreditModal'); showToast('Crédito personal guardado');
+        }
+
+        function payPersonalCreditInstallment(id) {
+            ensurePersonalState(state);
+            const c = state.personal.credits.find(x => x.id === id);
+            if (!c) return;
+            const rem = Math.max(0, (Number(c.total) || 0) - (Number(c.paid) || 0));
+            if (rem <= 0.005) return;
+            const count = Math.max(1, parseInt(c.installments) || 1);
+            const payAmt = Math.round(Math.min(rem, rem / count) * 100) / 100;
+            c.paid = Math.min(Number(c.total), (Number(c.paid) || 0) + payAmt);
+            c.installments = Math.max(1, count - 1);
+            state.personal.entries.push({
+                id: 'pe_' + Date.now(),
+                type: 'gasto',
+                category: 'Deudas / Créditos',
+                concept: `Cuota: ${c.title}`,
+                amount: payAmt,
+                date: getTodayStr(),
+                rateType: state.activeRate,
+                rateValue: getRateValue()
+            });
+            saveState(); renderAll(); showToast(`Cuota de ${fmtUSD(payAmt)} registrada en gastos`);
+        }
+
+        function deletePersonalCredit(id) {
+            ensurePersonalState(state);
+            state.personal.credits = state.personal.credits.filter(c => c.id !== id);
+            saveState(); renderAll(); showToast('Crédito eliminado');
+        }
+
+        function openPersonalSavingsModal() {
+            ensurePersonalState(state);
+            const plan = state.personal.savingsPlan;
+            document.getElementById('pGoalLabel').value = plan.label || 'Meta de ahorro';
+            document.getElementById('pGoalAmount').value = plan.goal > 0 ? plan.goal : '';
+            document.getElementById('pGoalWeeks').value = plan.weeks || 12;
+            openModal('personalSavingsModal');
+        }
+
+        function savePersonalSavingsPlan() {
+            ensurePersonalState(state);
+            const label = document.getElementById('pGoalLabel').value.trim() || 'Meta de ahorro';
+            const goal = parseFloat(document.getElementById('pGoalAmount').value) || 0;
+            const weeks = Math.max(1, parseInt(document.getElementById('pGoalWeeks').value) || 12);
+            if (goal <= 0) return;
+            state.personal.savingsPlan = { label, goal, weeks };
+            saveState(); renderAll(); closeModal('personalSavingsModal'); showToast('Plan de ahorro actualizado');
+        }
+
         function openClearBusinessModal() {
             const cb = document.getElementById('clearResetName');
+            const cp = document.getElementById('clearPersonalToo');
             if (cb) cb.checked = false;
+            if (cp) cp.checked = false;
             openModal('clearBusinessModal');
         }
 
         function confirmClearBusinessData() {
             const resetName = !!document.getElementById('clearResetName')?.checked;
+            const clearPersonal = !!document.getElementById('clearPersonalToo')?.checked;
             state.products = [];
             state.movements = [];
             state.debtors = [];
@@ -1470,12 +2435,16 @@
                 state.businessName = DEFAULT_BUSINESS_NAME;
                 state.businessTagline = DEFAULT_BUSINESS_TAGLINE;
             }
+            if (clearPersonal) {
+                state.personal = getDefaultPersonal();
+            }
             saveState();
             renderAll();
             closeModal('clearBusinessModal');
             closeModal('settingsModal');
-            switchTab('inicio');
-            showToast('Negocio reiniciado a cero');
+            if (currentMode === 'personal') switchPersonalTab('p-resumen');
+            else switchTab('inicio');
+            showToast(clearPersonal ? 'Negocio y gastos personales reiniciados a cero' : 'Negocio reiniciado a cero');
         }
 
         function resetAllData() {
@@ -1484,17 +2453,28 @@
             const keepRates = state.rates;
             const keepMeta = state.ratesMeta;
             const keepAuto = state.autoSyncBcv;
+            const keepPersonal = state.personal;
             state = getDefaultData();
             state.businessName = keepName;
             state.businessTagline = keepTagline;
             if (keepRates && typeof keepRates === 'object') state.rates = keepRates;
             if (keepMeta) state.ratesMeta = keepMeta;
             if (typeof keepAuto === 'boolean') state.autoSyncBcv = keepAuto;
+            if (keepPersonal && typeof keepPersonal === 'object') state.personal = keepPersonal;
             saveState(); renderAll(); closeModal('settingsModal'); showToast('Datos de ejemplo cargados');
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+            document.querySelectorAll('[data-ptab]').forEach(btn => btn.addEventListener('click', () => switchPersonalTab(btn.dataset.ptab)));
+            document.querySelectorAll('.p-etype-btn').forEach(btn => btn.addEventListener('click', () => setPersonalEntryType(btn.dataset.petype)));
+            document.querySelectorAll('.p-filter-btn').forEach(btn => btn.addEventListener('click', () => {
+                currentPersonalFilter = btn.dataset.pfilter;
+                document.querySelectorAll('.p-filter-btn').forEach(b => b.className = b.dataset.pfilter === currentPersonalFilter
+                    ? 'p-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap'
+                    : 'p-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap');
+                renderPersonalAll();
+            }));
             document.querySelectorAll('.rate-pill').forEach(pill => pill.addEventListener('click', () => { state.activeRate = pill.dataset.rateType; saveState(); renderAll(); }));
             document.getElementById('headerRateInput').addEventListener('input', (e) => {
                 const v = parseFloat(e.target.value);
@@ -1504,7 +2484,7 @@
                         state.ratesMeta = { source: 'manual', fechaValor: '', updatedAt: Date.now() };
                         renderBcvMeta();
                     }
-                    saveState(); renderDashboard(); renderInventory(); renderMovements(); renderDebtors();
+                    saveState(); renderDashboard(); renderInventory(); renderMovements(); renderDebtors(); renderPersonalAll(); renderModeHub();
                 }
             });
             document.getElementById('invSearchInput').addEventListener('input', renderInventory);
@@ -1873,6 +2853,10 @@
                     state.products = Array.isArray(remote.products) ? remote.products : state.products;
                     state.movements = Array.isArray(remote.movements) ? remote.movements : state.movements;
                     state.debtors = Array.isArray(remote.debtors) ? remote.debtors : state.debtors;
+                    if (remote.personal && typeof remote.personal === "object") {
+                        state.personal = remote.personal;
+                        if (typeof ensurePersonalState === "function") ensurePersonalState(state);
+                    }
                     if (typeof guardarOriginal === "function") guardarOriginal();
                     if (typeof renderAll === "function") renderAll();
                 } else {
