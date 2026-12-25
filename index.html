@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión Financiera Pro</title>
     <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#1d4ed8">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<!-- Tailwind CSS -->
+    <meta name="theme-color" content="#1d4ed8">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Fuente Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,6 +44,36 @@
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen pb-24 md:pb-12">
+
+    <!-- ================= PANTALLA PREVIA DE INICIO DE SESIÓN ================= -->
+    <div id="authGate" class="fixed inset-0 z-50 bg-slate-950 text-white flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2 class="text-lg font-extrabold">Gestión Financiera Pro</h2>
+                <p id="gateStatus" class="text-xs text-slate-400">Inicia sesión para sincronizar tu nube</p>
+            </div>
+
+            <div class="space-y-2.5">
+                <input id="authEmail" type="email" placeholder="Correo electrónico" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <input id="authPass" type="password" placeholder="Contraseña (mín. 6 caracteres)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="window.cloudAuth.login()" class="bg-brand-600 hover:bg-brand-700 font-bold text-xs py-2.5 rounded-xl">Entrar</button>
+                    <button type="button" onclick="window.cloudAuth.register()" class="bg-slate-700 hover:bg-slate-600 font-bold text-xs py-2.5 rounded-xl">Crear cuenta</button>
+                </div>
+            </div>
+
+            <div class="relative py-1 text-center">
+                <span class="text-[11px] text-slate-500 bg-slate-900 px-2">o</span>
+            </div>
+
+            <button type="button" onclick="window.cloudAuth.google()" class="w-full bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-2">
+                <i class="fa-brands fa-google text-rose-600"></i> Continuar con Google
+            </button>
+        </div>
+    </div>
 
     <!-- ================= BARRA SUPERIOR Y TASAS ================= -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
@@ -633,7 +663,6 @@
     <script>
         const STORAGE_KEY = 'gestion_financiera_pro_v1';
 
-        // Utilidad: fecha de hoy en formato YYYY-MM-DD
         function getTodayStr() {
             const d = new Date();
             const tzOffset = d.getTimezoneOffset() * 60000;
@@ -656,7 +685,6 @@
             return `${d}/${m}/${y}`;
         }
 
-        // Datos de ejemplo precargados
         function getDefaultData() {
             const today = getTodayStr();
             return {
@@ -669,24 +697,13 @@
                     { id: 'p4', name: 'Reloj Cronógrafo Acero', category: 'Relojes', stock: 2, cost: 15.00, price: 32.00 }
                 ],
                 movements: [
-                    {
-                        id: 'm1', type: 'venta', date: today, concept: '1x Camisa Oversize Azul',
-                        category: 'Venta', amount: 18.00, profit: 10.00, rateType: 'bcv', rateValue: 51.50
-                    },
-                    {
-                        id: 'm2', type: 'salida', date: today, concept: 'Pago de delivery y bolsas',
-                        category: 'Delivery', amount: 4.50, profit: 0, rateType: 'bcv', rateValue: 51.50
-                    }
+                    { id: 'm1', type: 'venta', date: today, concept: '1x Camisa Oversize Azul', category: 'Venta', amount: 18.00, profit: 10.00, rateType: 'bcv', rateValue: 51.50 },
+                    { id: 'm2', type: 'salida', date: today, concept: 'Pago de delivery y bolsas', category: 'Delivery', amount: 4.50, profit: 0, rateType: 'bcv', rateValue: 51.50 }
                 ],
                 debtors: [
                     {
-                        id: 'd1',
-                        name: 'Carlos Méndez',
-                        phone: '584141234567',
-                        concept: 'Zapatos Deportivos Runner',
-                        total: 42.00,
-                        initial: 12.00,
-                        rateType: 'bcv',
+                        id: 'd1', name: 'Carlos Méndez', phone: '584141234567', concept: 'Zapatos Deportivos Runner',
+                        total: 42.00, initial: 12.00, rateType: 'bcv',
                         installments: [
                             { id: 'i1', num: 1, dueDate: today, amount: 15.00, paid: false },
                             { id: 'i2', num: 2, dueDate: addDaysStr(today, 15), amount: 15.00, paid: false }
@@ -711,20 +728,13 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn(e); }
         }
 
-        function getRateValue(type = state.activeRate) {
-            return Number(state.rates[type]) || 1;
-        }
-
+        function getRateValue(type = state.activeRate) { return Number(state.rates[type]) || 1; }
         function getRateName(type = state.activeRate) {
             if (type === 'usdt') return 'USDT';
             if (type === 'euro') return 'Euro BCV';
             return 'BCV';
         }
-
-        function fmtUSD(val) {
-            return '$' + Number(val || 0).toFixed(2);
-        }
-
+        function fmtUSD(val) { return '$' + Number(val || 0).toFixed(2); }
         function fmtBs(usdVal, rateType = state.activeRate) {
             const bs = Number(usdVal || 0) * getRateValue(rateType);
             return 'Bs ' + bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -746,20 +756,15 @@
             }, 2500);
         }
 
-        // Navegación
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
             document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-
-            // Desktop nav
             document.querySelectorAll('.desktop-tab-btn').forEach(btn => {
                 const active = btn.dataset.tab === tabId;
                 btn.className = active
                     ? 'desktop-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-brand-600 text-white shadow-sm'
                     : 'desktop-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100';
             });
-
-            // Mobile nav
             document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
                 const active = btn.dataset.tab === tabId;
                 btn.classList.toggle('text-brand-600', active);
@@ -771,7 +776,6 @@
         function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-        // ================= RENDER PRINCIPAL =================
         function renderAll() {
             renderHeaderRates();
             renderDashboard();
@@ -796,34 +800,21 @@
         }
 
         function renderDashboard() {
-            let totalSales = 0;
-            let totalProfit = 0;
-            let cashIn = 0;
-            let cashOut = 0;
-
+            let totalSales = 0, totalProfit = 0, cashIn = 0, cashOut = 0;
             state.movements.forEach(m => {
-                if (m.type === 'venta') {
-                    totalSales += m.amount;
-                    totalProfit += (m.profit || 0);
-                    cashIn += m.amount;
-                } else if (m.type === 'entrada') {
-                    cashIn += m.amount;
-                } else if (m.type === 'salida') {
-                    cashOut += m.amount;
-                }
+                if (m.type === 'venta') { totalSales += m.amount; totalProfit += (m.profit || 0); cashIn += m.amount; }
+                else if (m.type === 'entrada') { cashIn += m.amount; }
+                else if (m.type === 'salida') { cashOut += m.amount; }
             });
 
             let receivable = 0;
             const today = getTodayStr();
             const dueReminders = [];
-
             state.debtors.forEach(d => {
                 d.installments.forEach(inst => {
                     if (!inst.paid) {
                         receivable += inst.amount;
-                        if (inst.dueDate <= today) {
-                            dueReminders.push({ debtor: d, inst, isOverdue: inst.dueDate < today });
-                        }
+                        if (inst.dueDate <= today) dueReminders.push({ debtor: d, inst, isOverdue: inst.dueDate < today });
                     }
                 });
             });
@@ -837,24 +828,17 @@
             document.getElementById('kpiCashflowUSD').textContent = fmtUSD(cashIn - cashOut);
             document.getElementById('kpiCashflowDetail').textContent = `In: ${fmtUSD(cashIn)} | Out: ${fmtUSD(cashOut)}`;
 
-            // Badges de cobros pendientes hoy/vencidos
             const badgeCount = dueReminders.length;
             ['desktopDueBadge', 'mobileDueBadge'].forEach(id => {
                 const el = document.getElementById(id);
-                if (badgeCount > 0) {
-                    el.textContent = badgeCount;
-                    el.classList.remove('hidden');
-                } else {
-                    el.classList.add('hidden');
-                }
+                if (badgeCount > 0) { el.textContent = badgeCount; el.classList.remove('hidden'); }
+                else { el.classList.add('hidden'); }
             });
 
-            // Lista de recordatorios en Dashboard
             const remEl = document.getElementById('dashRemindersList');
-            if (dueReminders.length === 0) {
-                remEl.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center text-xs text-slate-500">🎉 No tienes cobros pendientes para hoy ni cuotas vencidas.</div>`;
-            } else {
-                remEl.innerHTML = dueReminders.map(({ debtor, inst, isOverdue }) => `
+            remEl.innerHTML = dueReminders.length === 0
+                ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center text-xs text-slate-500">🎉 No tienes cobros pendientes para hoy ni cuotas vencidas.</div>`
+                : dueReminders.map(({ debtor, inst, isOverdue }) => `
                     <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${isOverdue ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'}">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
@@ -864,42 +848,29 @@
                             <p class="text-[11px] text-slate-600 mt-0.5">Cuota #${inst.num}: <strong>${fmtUSD(inst.amount)}</strong> (${fmtBs(inst.amount)})</p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button onclick="sendWhatsAppReminder('${debtor.id}', '${inst.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg" title="Recordar por WhatsApp">
-                                <i class="fa-brands fa-whatsapp"></i>
-                            </button>
-                            <button onclick="markInstallmentPaid('${debtor.id}', '${inst.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">
-                                Cobrar
-                            </button>
+                            <button onclick="sendWhatsAppReminder('${debtor.id}', '${inst.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg"><i class="fa-brands fa-whatsapp"></i></button>
+                            <button onclick="markInstallmentPaid('${debtor.id}', '${inst.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">Cobrar</button>
                         </div>
                     </div>
                 `).join('');
-            }
 
-            // Stock bajo
             const lowStock = state.products.filter(p => p.stock <= 3);
             const lowEl = document.getElementById('dashLowStockList');
-            if (lowStock.length === 0) {
-                lowEl.innerHTML = `<p class="text-xs text-slate-400">Todo el inventario tiene buen stock.</p>`;
-            } else {
-                lowEl.innerHTML = lowStock.map(p => `
+            lowEl.innerHTML = lowStock.length === 0
+                ? `<p class="text-xs text-slate-400">Todo el inventario tiene buen stock.</p>`
+                : lowStock.map(p => `
                     <div class="flex items-center justify-between text-xs bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2">
                         <span class="font-bold text-slate-800 truncate">${p.name}</span>
                         <span class="font-extrabold text-amber-700 shrink-0">${p.stock} und</span>
                     </div>
                 `).join('');
-            }
         }
 
         function renderInventory() {
             const search = (document.getElementById('invSearchInput').value || '').toLowerCase();
             const cat = document.getElementById('invCategoryFilter').value;
             const grid = document.getElementById('inventoryGrid');
-
-            const filtered = state.products.filter(p => {
-                const matchText = p.name.toLowerCase().includes(search);
-                const matchCat = cat === 'Todas' || p.category === cat;
-                return matchText && matchCat;
-            });
+            const filtered = state.products.filter(p => p.name.toLowerCase().includes(search) && (cat === 'Todas' || p.category === cat));
 
             if (filtered.length === 0) {
                 grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">No se encontraron productos.</div>`;
@@ -918,40 +889,22 @@
                                     <span class="text-[10px] font-bold uppercase tracking-wide text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${p.category}</span>
                                     <h3 class="text-sm font-extrabold text-slate-900 mt-1.5">${p.name}</h3>
                                 </div>
-                                <span class="text-xs font-extrabold px-2 py-1 rounded-lg ${low ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">
-                                    ${p.stock} und
-                                </span>
+                                <span class="text-xs font-extrabold px-2 py-1 rounded-lg ${low ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${p.stock} und</span>
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-3 bg-slate-50 rounded-xl p-2.5 text-xs">
-                                <div>
-                                    <p class="text-[10px] text-slate-500 font-semibold">Compra</p>
-                                    <p class="font-bold text-slate-700">${fmtUSD(p.cost)}</p>
-                                </div>
-                                <div>
-                                    <p class="text-[10px] text-slate-500 font-semibold">Venta</p>
-                                    <p class="font-extrabold text-slate-900">${fmtUSD(p.price)}</p>
-                                    <p class="text-[10px] font-bold text-brand-600">${fmtBs(p.price)}</p>
-                                </div>
+                                <div><p class="text-[10px] text-slate-500 font-semibold">Compra</p><p class="font-bold text-slate-700">${fmtUSD(p.cost)}</p></div>
+                                <div><p class="text-[10px] text-slate-500 font-semibold">Venta</p><p class="font-extrabold text-slate-900">${fmtUSD(p.price)}</p><p class="text-[10px] font-bold text-brand-600">${fmtBs(p.price)}</p></div>
                             </div>
                             <div class="flex items-center justify-between mt-2 text-[11px]">
                                 <span class="text-slate-500">Ganancia unit.:</span>
                                 <span class="font-bold text-emerald-600">${fmtUSD(profit)} (${margin.toFixed(0)}%)</span>
                             </div>
                         </div>
-
                         <div class="flex items-center gap-1.5 mt-3 pt-3 border-t border-slate-100">
-                            <button onclick="openSaleModal('${p.id}')" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-2 rounded-xl transition">
-                                <i class="fa-solid fa-cart-plus mr-1"></i> Vender
-                            </button>
-                            <button onclick="quickAddStock('${p.id}')" class="px-2.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold" title="Sumar stock +1">
-                                +1
-                            </button>
-                            <button onclick="openProductModal('${p.id}')" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs" title="Editar">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                            <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs" title="Eliminar">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
+                            <button onclick="openSaleModal('${p.id}')" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-2 rounded-xl transition"><i class="fa-solid fa-cart-plus mr-1"></i> Vender</button>
+                            <button onclick="quickAddStock('${p.id}')" class="px-2.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-bold">+1</button>
+                            <button onclick="openProductModal('${p.id}')" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs"><i class="fa-solid fa-trash-can"></i></button>
                         </div>
                     </div>
                 `;
@@ -961,15 +914,12 @@
         function renderMovements() {
             const list = document.getElementById('movementsList');
             const filtered = state.movements.filter(m => currentMovFilter === 'todos' || m.type === currentMovFilter);
-
             if (filtered.length === 0) {
                 list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">No hay movimientos registrados.</div>`;
                 return;
             }
-
             list.innerHTML = filtered.slice().reverse().map(m => {
-                const isSale = m.type === 'venta';
-                const isIn = m.type === 'entrada';
+                const isSale = m.type === 'venta', isIn = m.type === 'entrada';
                 const badgeClass = isSale ? 'bg-brand-100 text-brand-700' : isIn ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
                 const sign = m.type === 'salida' ? '-' : '+';
                 const colorText = m.type === 'salida' ? 'text-rose-600' : 'text-emerald-600';
@@ -988,11 +938,7 @@
                                 <p class="text-sm font-extrabold ${colorText}">${sign}${fmtUSD(m.amount)}</p>
                                 <p class="text-[10px] text-slate-500">${fmtBs(m.amount, m.rateType || state.activeRate)}</p>
                             </div>
-                            ${isSale ? `
-                                <button onclick="copyReceipt('${m.id}')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 flex items-center justify-center" title="Copiar comprobante">
-                                    <i class="fa-brands fa-whatsapp"></i>
-                                </button>
-                            ` : ''}
+                            ${isSale ? `<button onclick="copyReceipt('${m.id}')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 flex items-center justify-center"><i class="fa-brands fa-whatsapp"></i></button>` : ''}
                         </div>
                     </div>
                 `;
@@ -1002,12 +948,10 @@
         function renderDebtors() {
             const list = document.getElementById('debtorsList');
             const today = getTodayStr();
-
             if (state.debtors.length === 0) {
                 list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">No tienes deudores registrados.</div>`;
                 return;
             }
-
             list.innerHTML = state.debtors.map(d => {
                 const pendingTotal = d.installments.filter(i => !i.paid).reduce((acc, i) => acc + i.amount, 0);
                 const allPaid = pendingTotal <= 0.001;
@@ -1027,23 +971,13 @@
                                 <p class="text-[11px] text-slate-500">${fmtBs(pendingTotal, d.rateType || state.activeRate)}</p>
                             </div>
                         </div>
-
-                        <!-- Cuotas -->
                         <div class="mt-3 space-y-2">
                             ${d.installments.map(inst => {
                                 let statusBadge = `<span class="text-[10px] font-bold bg-brand-100 text-brand-700 px-2 py-0.5 rounded-md">Pendiente</span>`;
                                 let rowStyle = 'bg-slate-50 border-slate-200';
-                                if (inst.paid) {
-                                    statusBadge = `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md">Pagada</span>`;
-                                    rowStyle = 'bg-emerald-50/50 border-emerald-200 opacity-80';
-                                } else if (inst.dueDate < today) {
-                                    statusBadge = `<span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md">Vencida</span>`;
-                                    rowStyle = 'bg-rose-50 border-rose-200';
-                                } else if (inst.dueDate === today) {
-                                    statusBadge = `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">Para Hoy</span>`;
-                                    rowStyle = 'bg-amber-50 border-amber-200';
-                                }
-
+                                if (inst.paid) { statusBadge = `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md">Pagada</span>`; rowStyle = 'bg-emerald-50/50 border-emerald-200 opacity-80'; }
+                                else if (inst.dueDate < today) { statusBadge = `<span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md">Vencida</span>`; rowStyle = 'bg-rose-50 border-rose-200'; }
+                                else if (inst.dueDate === today) { statusBadge = `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">Para Hoy</span>`; rowStyle = 'bg-amber-50 border-amber-200'; }
                                 return `
                                     <div class="border ${rowStyle} rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                         <div class="flex items-center justify-between sm:justify-start gap-3">
@@ -1055,19 +989,14 @@
                                         </div>
                                         ${!inst.paid ? `
                                             <div class="flex items-center gap-1.5">
-                                                <button onclick="sendWhatsAppReminder('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1">
-                                                    <i class="fa-brands fa-whatsapp"></i> Recordar
-                                                </button>
-                                                <button onclick="markInstallmentPaid('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">
-                                                    Marcar Pagada
-                                                </button>
+                                                <button onclick="sendWhatsAppReminder('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp"></i> Recordar</button>
+                                                <button onclick="markInstallmentPaid('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">Marcar Pagada</button>
                                             </div>
                                         ` : ''}
                                     </div>
                                 `;
                             }).join('')}
                         </div>
-
                         <div class="mt-3 flex justify-end">
                             <button onclick="deleteDebtor('${d.id}')" class="text-[11px] font-bold text-rose-500 hover:underline">Eliminar registro</button>
                         </div>
@@ -1076,7 +1005,6 @@
             }).join('');
         }
 
-        // ================= ACCIONES =================
         function openProductModal(id = '') {
             document.getElementById('productForm').reset();
             if (id) {
@@ -1096,21 +1024,8 @@
             openModal('productModal');
         }
 
-        function quickAddStock(id) {
-            const p = state.products.find(x => x.id === id);
-            if (!p) return;
-            p.stock += 1;
-            saveState();
-            renderAll();
-            showToast(`Stock de ${p.name}: ${p.stock}`);
-        }
-
-        function deleteProduct(id) {
-            state.products = state.products.filter(x => x.id !== id);
-            saveState();
-            renderAll();
-            showToast('Producto eliminado');
-        }
+        function quickAddStock(id) { const p = state.products.find(x => x.id === id); if (!p) return; p.stock += 1; saveState(); renderAll(); showToast(`Stock de ${p.name}: ${p.stock}`); }
+        function deleteProduct(id) { state.products = state.products.filter(x => x.id !== id); saveState(); renderAll(); showToast('Producto eliminado'); }
 
         function openSaleModal(preselectProductId = '') {
             const sel = document.getElementById('saleProductId');
@@ -1154,13 +1069,7 @@
             const each = Number((remainingAmount / count).toFixed(2));
             const stepDays = freq === 'semanal' ? 7 : freq === 'quincenal' ? 15 : 30;
             for (let i = 0; i < count; i++) {
-                arr.push({
-                    id: 'i_' + Date.now() + '_' + i,
-                    num: i + 1,
-                    dueDate: i === 0 ? startDate : addDaysStr(startDate, stepDays * i),
-                    amount: each,
-                    paid: false
-                });
+                arr.push({ id: 'i_' + Date.now() + '_' + i, num: i + 1, dueDate: i === 0 ? startDate : addDaysStr(startDate, stepDays * i), amount: each, paid: false });
             }
             return arr;
         }
@@ -1171,53 +1080,25 @@
             const inst = d.installments.find(i => i.id === instId);
             if (!inst || inst.paid) return;
             inst.paid = true;
-
-            state.movements.push({
-                id: 'm_' + Date.now(),
-                type: 'entrada',
-                date: getTodayStr(),
-                concept: `Abono Cuota #${inst.num} - ${d.name}`,
-                category: 'Cobro Cuota',
-                amount: inst.amount,
-                profit: 0,
-                rateType: d.rateType || state.activeRate,
-                rateValue: getRateValue(d.rateType || state.activeRate)
-            });
-
-            saveState();
-            renderAll();
-            showToast(`Cuota #${inst.num} cobrada y sumada a caja`);
+            state.movements.push({ id: 'm_' + Date.now(), type: 'entrada', date: getTodayStr(), concept: `Abono Cuota #${inst.num} - ${d.name}`, category: 'Cobro Cuota', amount: inst.amount, profit: 0, rateType: d.rateType || state.activeRate, rateValue: getRateValue(d.rateType || state.activeRate) });
+            saveState(); renderAll(); showToast(`Cuota #${inst.num} cobrada y sumada a caja`);
         }
 
-        function deleteDebtor(id) {
-            state.debtors = state.debtors.filter(d => d.id !== id);
-            saveState();
-            renderAll();
-            showToast('Deudor eliminado');
-        }
+        function deleteDebtor(id) { state.debtors = state.debtors.filter(d => d.id !== id); saveState(); renderAll(); showToast('Deudor eliminado'); }
 
         function sendWhatsAppReminder(debtorId, instId) {
-            const d = state.debtors.find(x => x.id === debtorId);
-            if (!d) return;
-            const inst = d.installments.find(i => i.id === instId);
-            if (!inst) return;
+            const d = state.debtors.find(x => x.id === debtorId); if (!d) return;
+            const inst = d.installments.find(i => i.id === instId); if (!inst) return;
             const rt = d.rateType || state.activeRate;
             const msg = `Hola *${d.name}*, te recuerdo amablemente tu cuota *#${inst.num}* por *${d.concept}*:\n\n💵 Monto: *${fmtUSD(inst.amount)}*\n💰 Equivalente: *${fmtBs(inst.amount, rt)}* (Tasa ${getRateName(rt)})\n📅 Fecha de cobro: *${formatDateES(inst.dueDate)}*\n\n¡Muchas gracias!`;
             const phone = (d.phone || '').replace(/\D/g, '');
-            const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            window.open(url, '_blank');
+            window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
         function copyReceipt(movId) {
-            const m = state.movements.find(x => x.id === movId);
-            if (!m) return;
+            const m = state.movements.find(x => x.id === movId); if (!m) return;
             const text = `🧾 *COMPROBANTE DE VENTA*\n\n• Detalle: ${m.concept}\n• Fecha: ${formatDateES(m.date)}\n• Total USD: *${fmtUSD(m.amount)}*\n• Total Bs: *${fmtBs(m.amount, m.rateType || state.activeRate)}*\n\n¡Gracias por su compra!`;
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
+            const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
             showToast('Comprobante copiado para WhatsApp');
         }
 
@@ -1232,310 +1113,190 @@
             state.rates.bcv = parseFloat(document.getElementById('setBcv').value) || 51.50;
             state.rates.usdt = parseFloat(document.getElementById('setUsdt').value) || 58.20;
             state.rates.euro = parseFloat(document.getElementById('setEuro').value) || 54.10;
-            saveState();
-            renderAll();
-            closeModal('settingsModal');
-            showToast('Tasas actualizadas');
+            saveState(); renderAll(); closeModal('settingsModal'); showToast('Tasas actualizadas');
         }
 
         function exportDataJSON() {
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `respaldo_gestion_financiera_${getTodayStr()}.json`;
-            a.click();
-            showToast('Respaldo descargado');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+            a.download = `respaldo_gestion_financiera_${getTodayStr()}.json`; a.click(); showToast('Respaldo descargado');
         }
 
         function importDataJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+            const file = event.target.files[0]; if (!file) return;
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (parsed.rates && parsed.products) {
-                        state = parsed;
-                        saveState();
-                        renderAll();
-                        closeModal('settingsModal');
-                        showToast('Datos importados con éxito');
-                    }
-                } catch (err) {
-                    showToast('Archivo JSON inválido', true);
-                }
+                    if (parsed.rates && parsed.products) { state = parsed; saveState(); renderAll(); closeModal('settingsModal'); showToast('Datos importados con éxito'); }
+                } catch (err) { showToast('Archivo JSON inválido', true); }
             };
             reader.readAsText(file);
         }
 
-        function resetAllData() {
-            state = getDefaultData();
-            saveState();
-            renderAll();
-            closeModal('settingsModal');
-            showToast('Datos reiniciados a ejemplo');
-        }
+        function resetAllData() { state = getDefaultData(); saveState(); renderAll(); closeModal('settingsModal'); showToast('Datos reiniciados a ejemplo'); }
 
-        // ================= EVENTOS =================
         document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('[data-tab]').forEach(btn => {
-                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-            });
-
-            document.querySelectorAll('.rate-pill').forEach(pill => {
-                pill.addEventListener('click', () => {
-                    state.activeRate = pill.dataset.rateType;
-                    saveState();
-                    renderAll();
-                });
-            });
-
+            document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+            document.querySelectorAll('.rate-pill').forEach(pill => pill.addEventListener('click', () => { state.activeRate = pill.dataset.rateType; saveState(); renderAll(); }));
             document.getElementById('headerRateInput').addEventListener('input', (e) => {
                 const v = parseFloat(e.target.value);
-                if (!isNaN(v) && v > 0) {
-                    state.rates[state.activeRate] = v;
-                    saveState();
-                    renderDashboard();
-                    renderInventory();
-                    renderMovements();
-                    renderDebtors();
-                }
+                if (!isNaN(v) && v > 0) { state.rates[state.activeRate] = v; saveState(); renderDashboard(); renderInventory(); renderMovements(); renderDebtors(); }
             });
-
             document.getElementById('invSearchInput').addEventListener('input', renderInventory);
             document.getElementById('invCategoryFilter').addEventListener('change', renderInventory);
+            document.querySelectorAll('.mov-filter-btn').forEach(btn => btn.addEventListener('click', () => {
+                currentMovFilter = btn.dataset.movFilter;
+                document.querySelectorAll('.mov-filter-btn').forEach(b => b.className = b.dataset.movFilter === currentMovFilter
+                    ? 'mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap'
+                    : 'mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap');
+                renderMovements();
+            }));
 
-            document.querySelectorAll('.mov-filter-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    currentMovFilter = btn.dataset.movFilter;
-                    document.querySelectorAll('.mov-filter-btn').forEach(b => {
-                        b.className = b.dataset.movFilter === currentMovFilter
-                            ? 'mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap'
-                            : 'mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 whitespace-nowrap';
-                    });
-                    renderMovements();
-                });
-            });
-
-            // Guardar producto
             document.getElementById('productForm').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const id = document.getElementById('prodId').value;
-                const data = {
-                    id: id || 'p_' + Date.now(),
-                    name: document.getElementById('prodName').value.trim(),
-                    category: document.getElementById('prodCategory').value,
-                    stock: parseInt(document.getElementById('prodStock').value) || 0,
-                    cost: parseFloat(document.getElementById('prodCost').value) || 0,
-                    price: parseFloat(document.getElementById('prodPrice').value) || 0
-                };
-                if (id) {
-                    const idx = state.products.findIndex(x => x.id === id);
-                    if (idx !== -1) state.products[idx] = data;
-                    showToast('Producto actualizado');
-                } else {
-                    state.products.push(data);
-                    showToast('Producto agregado');
-                }
-                saveState();
-                closeModal('productModal');
-                renderAll();
+                const data = { id: id || 'p_' + Date.now(), name: document.getElementById('prodName').value.trim(), category: document.getElementById('prodCategory').value, stock: parseInt(document.getElementById('prodStock').value) || 0, cost: parseFloat(document.getElementById('prodCost').value) || 0, price: parseFloat(document.getElementById('prodPrice').value) || 0 };
+                if (id) { const idx = state.products.findIndex(x => x.id === id); if (idx !== -1) state.products[idx] = data; showToast('Producto actualizado'); }
+                else { state.products.push(data); showToast('Producto agregado'); }
+                saveState(); closeModal('productModal'); renderAll();
             });
 
-            // Venta listeners
-            ['saleProductId', 'saleQty', 'saleRateType'].forEach(id => {
-                document.getElementById(id).addEventListener('change', updateSalePreview);
-                document.getElementById(id).addEventListener('input', updateSalePreview);
-            });
-            document.getElementById('salePaymentType').addEventListener('change', (e) => {
-                document.getElementById('saleCreditFields').classList.toggle('hidden', e.target.value !== 'credito');
-            });
+            ['saleProductId', 'saleQty', 'saleRateType'].forEach(id => { document.getElementById(id).addEventListener('change', updateSalePreview); document.getElementById(id).addEventListener('input', updateSalePreview); });
+            document.getElementById('salePaymentType').addEventListener('change', (e) => document.getElementById('saleCreditFields').classList.toggle('hidden', e.target.value !== 'credito'));
 
             document.getElementById('saleForm').addEventListener('submit', (e) => {
                 e.preventDefault();
-                const p = state.products.find(x => x.id === document.getElementById('saleProductId').value);
-                if (!p) return;
+                const p = state.products.find(x => x.id === document.getElementById('saleProductId').value); if (!p) return;
                 const qty = Math.max(1, parseInt(document.getElementById('saleQty').value) || 1);
-                if (p.stock < qty) {
-                    showToast('Stock insuficiente', true);
-                    return;
-                }
-                const rateType = document.getElementById('saleRateType').value;
-                const payType = document.getElementById('salePaymentType').value;
-                const total = p.price * qty;
-                const profit = (p.price - p.cost) * qty;
-
+                if (p.stock < qty) { showToast('Stock insuficiente', true); return; }
+                const rateType = document.getElementById('saleRateType').value, payType = document.getElementById('salePaymentType').value;
+                const total = p.price * qty, profit = (p.price - p.cost) * qty;
                 p.stock -= qty;
-
                 if (payType === 'contado') {
-                    state.movements.push({
-                        id: 'm_' + Date.now(),
-                        type: 'venta',
-                        date: getTodayStr(),
-                        concept: `${qty}x ${p.name}`,
-                        category: 'Venta',
-                        amount: total,
-                        profit,
-                        rateType,
-                        rateValue: getRateValue(rateType)
-                    });
+                    state.movements.push({ id: 'm_' + Date.now(), type: 'venta', date: getTodayStr(), concept: `${qty}x ${p.name}`, category: 'Venta', amount: total, profit, rateType, rateValue: getRateValue(rateType) });
                     showToast('Venta registrada y stock descontado');
                 } else {
-                    const clientName = document.getElementById('saleClientName').value.trim() || 'Cliente';
-                    const clientPhone = document.getElementById('saleClientPhone').value.trim();
-                    const initial = Math.min(total, parseFloat(document.getElementById('saleInitialPay').value) || 0);
-                    const count = Math.max(1, parseInt(document.getElementById('saleInstallments').value) || 1);
-                    const freq = document.getElementById('saleFreq').value;
+                    const clientName = document.getElementById('saleClientName').value.trim() || 'Cliente', clientPhone = document.getElementById('saleClientPhone').value.trim();
+                    const initial = Math.min(total, parseFloat(document.getElementById('saleInitialPay').value) || 0), count = Math.max(1, parseInt(document.getElementById('saleInstallments').value) || 1), freq = document.getElementById('saleFreq').value;
                     const remaining = Math.max(0, total - initial);
-
-                    if (initial > 0) {
-                        state.movements.push({
-                            id: 'm_' + Date.now(),
-                            type: 'venta',
-                            date: getTodayStr(),
-                            concept: `Inicial ${qty}x ${p.name} (${clientName})`,
-                            category: 'Venta',
-                            amount: initial,
-                            profit: profit * (initial / total),
-                            rateType,
-                            rateValue: getRateValue(rateType)
-                        });
-                    }
-                    state.debtors.push({
-                        id: 'd_' + Date.now(),
-                        name: clientName,
-                        phone: clientPhone,
-                        concept: `${qty}x ${p.name}`,
-                        total,
-                        initial,
-                        rateType,
-                        installments: buildInstallments(remaining, count, freq, addDaysStr(getTodayStr(), freq === 'semanal' ? 7 : freq === 'quincenal' ? 15 : 30))
-                    });
+                    if (initial > 0) state.movements.push({ id: 'm_' + Date.now(), type: 'venta', date: getTodayStr(), concept: `Inicial ${qty}x ${p.name} (${clientName})`, category: 'Venta', amount: initial, profit: profit * (initial / total), rateType, rateValue: getRateValue(rateType) });
+                    state.debtors.push({ id: 'd_' + Date.now(), name: clientName, phone: clientPhone, concept: `${qty}x ${p.name}`, total, initial, rateType, installments: buildInstallments(remaining, count, freq, addDaysStr(getTodayStr(), freq === 'semanal' ? 7 : freq === 'quincenal' ? 15 : 30)) });
                     showToast('Venta a crédito registrada con cuotas');
                 }
-
-                saveState();
-                closeModal('saleModal');
-                renderAll();
+                saveState(); closeModal('saleModal'); renderAll();
             });
 
-            // Guardar movimiento manual
             document.getElementById('movementForm').addEventListener('submit', (e) => {
                 e.preventDefault();
-                state.movements.push({
-                    id: 'm_' + Date.now(),
-                    type: document.getElementById('movType').value,
-                    date: document.getElementById('movDate').value || getTodayStr(),
-                    concept: document.getElementById('movConcept').value.trim(),
-                    category: document.getElementById('movCategory').value,
-                    amount: parseFloat(document.getElementById('movAmount').value) || 0,
-                    profit: 0,
-                    rateType: state.activeRate,
-                    rateValue: getRateValue()
-                });
-                saveState();
-                closeModal('movementModal');
-                renderAll();
-                showToast('Movimiento guardado');
+                state.movements.push({ id: 'm_' + Date.now(), type: document.getElementById('movType').value, date: document.getElementById('movDate').value || getTodayStr(), concept: document.getElementById('movConcept').value.trim(), category: document.getElementById('movCategory').value, amount: parseFloat(document.getElementById('movAmount').value) || 0, profit: 0, rateType: state.activeRate, rateValue: getRateValue() });
+                saveState(); closeModal('movementModal'); renderAll(); showToast('Movimiento guardado');
             });
 
-            // Guardar deudor manual
             document.getElementById('debtorForm').addEventListener('submit', (e) => {
                 e.preventDefault();
-                const total = parseFloat(document.getElementById('debTotal').value) || 0;
-                const initial = Math.min(total, parseFloat(document.getElementById('debInitial').value) || 0);
-                const count = Math.max(1, parseInt(document.getElementById('debCount').value) || 1);
-                const freq = document.getElementById('debFreq').value;
-                const startDate = document.getElementById('debStartDate').value || getTodayStr();
-                const remaining = Math.max(0, total - initial);
-
-                state.debtors.push({
-                    id: 'd_' + Date.now(),
-                    name: document.getElementById('debName').value.trim(),
-                    phone: document.getElementById('debPhone').value.trim(),
-                    concept: document.getElementById('debConcept').value.trim(),
-                    total,
-                    initial,
-                    rateType: state.activeRate,
-                    installments: buildInstallments(remaining, count, freq, startDate)
-                });
-
-                saveState();
-                closeModal('debtorModal');
-                renderAll();
-                showToast('Deudor y cuotas creados');
+                const total = parseFloat(document.getElementById('debTotal').value) || 0, initial = Math.min(total, parseFloat(document.getElementById('debInitial').value) || 0);
+                const count = Math.max(1, parseInt(document.getElementById('debCount').value) || 1), freq = document.getElementById('debFreq').value, startDate = document.getElementById('debStartDate').value || getTodayStr();
+                state.debtors.push({ id: 'd_' + Date.now(), name: document.getElementById('debName').value.trim(), phone: document.getElementById('debPhone').value.trim(), concept: document.getElementById('debConcept').value.trim(), total, initial, rateType: state.activeRate, installments: buildInstallments(Math.max(0, total - initial), count, freq, startDate) });
+                saveState(); closeModal('debtorModal'); renderAll(); showToast('Deudor y cuotas creados');
             });
 
             renderAll();
         });
     </script>
-<script>
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  }
-        </script>
-    <div id="firebaseBar" style="position:fixed;bottom:12px;right:12px;z-index:9999;background:#0f172a;color:#fff;padding:10px 12px;border-radius:12px;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,.25)">
-  <div id="cloudStatus">Nube: desconectado</div>
-  <div style="display:flex;gap:6px;margin-top:6px">
-    <input id="authEmail" type="email" placeholder="correo" style="width:110px;color:#000;padding:4px;border-radius:6px">
-    <input id="authPass" type="password" placeholder="clave" style="width:80px;color:#000;padding:4px;border-radius:6px">
-    <button type="button" onclick="window.cloudAuth.login()" style="background:#2563eb;padding:4px 8px;border-radius:6px">Entrar</button>
-    <button type="button" onclick="window.cloudAuth.register()" style="background:#334155;padding:4px 8px;border-radius:6px">Crear</button>
-  </div>
-</div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("./sw.js").catch(() => {});
+        }
+    </script>
 
-  const app = initializeApp({
-    apiKey: "AIzaSyCv1asNP4KIfIMj8h-SIaMo8Zjv1sp85mw",
-    authDomain: "finanzas-pro-974c6.firebaseapp.com",
-    projectId: "finanzas-pro-974c6",
-    storageBucket: "finanzas-pro-974c6.firebasestorage.app",
-    messagingSenderId: "120904984445",
-    appId: "1:120904984445:web:94da5bb4094870af488e14",
-    measurementId: "G-S4JBRK1G5R"
-  });
+    <div id="firebaseBar" class="hidden fixed bottom-20 md:bottom-4 right-3 z-30 bg-slate-900 text-white px-3 py-2 rounded-xl text-xs shadow-lg flex items-center gap-2">
+        <span id="cloudStatus">Nube: desconectado</span>
+        <button type="button" onclick="window.cloudAuth.logout()" class="bg-rose-600 hover:bg-rose-700 px-2 py-1 rounded-lg font-bold">Salir</button>
+    </div>
 
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  let uid = null, pausado = false;
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import {
+            getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+            createUserWithEmailAndPassword, GoogleAuthProvider,
+            signInWithPopup, signInWithRedirect, signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-  const val = (id) => document.getElementById(id).value.trim();
-  
-window.cloudAuth = {
-  login: () => signInWithEmailAndPassword(auth, val("authEmail"), val("authPass"))
-    .catch(e => alert(e.code + ": " + e.message)),
-  register: () => createUserWithEmailAndPassword(auth, val("authEmail"), val("authPass"))
-    .catch(e => alert(e.code + ": " + e.message))
-};
-  const guardarOriginal = window.saveState;
-  window.saveState = function () {
-    if (typeof guardarOriginal === "function") guardarOriginal();
-    if (!uid || pausado || typeof state === "undefined") return;
-    setDoc(doc(db, "users", uid, "finance", "state"), { state, updatedAt: Date.now() }, { merge: true }).catch(() => {});
-  };
+        const app = initializeApp({
+            apiKey: "AIzaSyDe-nzZq5P9AKw1hCbU9UiPY1W0xRl9yXg",
+            authDomain: "finanzas-pro-974c6.firebaseapp.com",
+            projectId: "finanzas-pro-974c6",
+            storageBucket: "finanzas-pro-974c6.firebasestorage.app",
+            messagingSenderId: "120904984445",
+            appId: "1:120904984445:web:94da5bb4094870af488e14",
+            measurementId: "G-S4JBRK1G5R"
+        });
 
-  onAuthStateChanged(auth, async (user) => {
-    uid = user ? user.uid : null;
-    document.getElementById("cloudStatus").textContent = user ? "Nube: " + user.email : "Nube: desconectado";
-    if (!user || typeof state === "undefined") return;
-    pausado = true;
-    try {
-      const ref = doc(db, "users", user.uid, "finance", "state");
-      const snap = await getDoc(ref);
-      if (snap.exists() && snap.data().state) {
-        Object.assign(state, snap.data().state);
-        if (typeof guardarOriginal === "function") guardarOriginal();
-        if (typeof renderAll === "function") renderAll();
-      } else {
-        await setDoc(ref, { state, updatedAt: Date.now() }, { merge: true });
-      }
-    } finally { pausado = false; }
-  });
-</script>
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+        let uid = null, pausado = false;
+
+        const val = (id) => document.getElementById(id).value.trim();
+        const showErr = (e) => alert(`${e.code || "error"}: ${e.message}`);
+
+        window.cloudAuth = {
+            login: () => signInWithEmailAndPassword(auth, val("authEmail"), val("authPass")).catch(showErr),
+            register: () => createUserWithEmailAndPassword(auth, val("authEmail"), val("authPass")).catch(showErr),
+            google: () => signInWithPopup(auth, googleProvider).catch(async (e) => {
+                if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+                    await signInWithRedirect(auth, googleProvider);
+                } else {
+                    showErr(e);
+                }
+            }),
+            logout: () => signOut(auth).catch(showErr)
+        };
+
+        const guardarOriginal = window.saveState;
+        window.saveState = function () {
+            if (typeof guardarOriginal === "function") guardarOriginal();
+            if (!uid || pausado || typeof state === "undefined") return;
+            setDoc(doc(db, "users", uid, "finance", "state"), { state, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            uid = user ? user.uid : null;
+            const gate = document.getElementById("authGate");
+            const bar = document.getElementById("firebaseBar");
+            document.getElementById("cloudStatus").textContent = user ? "Nube: " + (user.email || "activa") : "Nube: desconectado";
+
+            if (!user) {
+                gate?.classList.remove("hidden");
+                bar?.classList.add("hidden");
+                return;
+            }
+
+            gate?.classList.add("hidden");
+            bar?.classList.remove("hidden");
+            if (typeof state === "undefined") return;
+
+            pausado = true;
+            try {
+                const ref = doc(db, "users", user.uid, "finance", "state");
+                const snap = await getDoc(ref);
+                if (snap.exists() && snap.data().state) {
+                    const remote = snap.data().state;
+                    state.activeRate = remote.activeRate ?? state.activeRate;
+                    state.rates = remote.rates ?? state.rates;
+                    state.products = Array.isArray(remote.products) ? remote.products : state.products;
+                    state.movements = Array.isArray(remote.movements) ? remote.movements : state.movements;
+                    state.debtors = Array.isArray(remote.debtors) ? remote.debtors : state.debtors;
+                    if (typeof guardarOriginal === "function") guardarOriginal();
+                    if (typeof renderAll === "function") renderAll();
+                } else {
+                    await setDoc(ref, { state, updatedAt: Date.now() }, { merge: true });
+                }
+            } finally { pausado = false; }
+        });
+    </script>
 </body>
-
 </html>
