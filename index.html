@@ -23,25 +23,468 @@
                     fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
                         brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            200: '#bfdbfe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#1e3a8a',
+                            50: 'rgb(var(--brand-50-rgb) / <alpha-value>)',
+                            100: 'rgb(var(--brand-100-rgb) / <alpha-value>)',
+                            200: 'rgb(var(--brand-200-rgb) / <alpha-value>)',
+                            500: 'rgb(var(--brand-500-rgb) / <alpha-value>)',
+                            600: 'rgb(var(--brand-600-rgb) / <alpha-value>)',
+                            700: 'rgb(var(--brand-700-rgb) / <alpha-value>)',
+                            800: 'rgb(var(--brand-800-rgb) / <alpha-value>)',
+                            900: 'rgb(var(--brand-900-rgb) / <alpha-value>)',
                         }
                     }
                 }
             }
         }
     </script>
+    <script>
+        /* Aplicar tema guardado antes del primer pintado para evitar parpadeo */
+        (function () {
+            try {
+                var raw = localStorage.getItem('gestion_financiera_pro_v1');
+                var parsed = raw ? JSON.parse(raw) : null;
+                var allowed = { ocean: 1, emerald: 1, sunset: 1, midnight: 1 };
+                var t = (parsed && allowed[parsed.theme]) ? parsed.theme : (localStorage.getItem('gfp_theme') || 'ocean');
+                if (!allowed[t]) t = 'ocean';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'ocean');
+            }
+        })();
+    </script>
     <style>
+        /* ================= SISTEMA DE 4 TEMAS ================= */
+        :root, html[data-theme="ocean"] {
+            --brand-50-rgb: 239 246 255;
+            --brand-100-rgb: 219 234 254;
+            --brand-200-rgb: 191 219 254;
+            --brand-500-rgb: 59 130 246;
+            --brand-600-rgb: 37 99 235;
+            --brand-700-rgb: 29 78 216;
+            --brand-800-rgb: 30 64 175;
+            --brand-900-rgb: 30 58 138;
+            --app-bg: #eef2f7;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --surface-muted: #f1f5f9;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-body: #1e293b;
+            --text-muted: #64748b;
+            --header-bg: rgba(255, 255, 255, 0.94);
+            --nav-bg: rgba(255, 255, 255, 0.96);
+            --gate-bg: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 55%, #020617 100%);
+            --theme-meta: #2563eb;
+            --calc-key-bg: #f1f5f9;
+            --calc-key-hover: #e2e8f0;
+            --calc-key-text: #0f172a;
+            --calc-op-bg: rgba(37, 99, 235, 0.12);
+            --calc-op-text: #1d4ed8;
+        }
+
+        html[data-theme="emerald"] {
+            --brand-50-rgb: 236 253 245;
+            --brand-100-rgb: 209 250 229;
+            --brand-200-rgb: 167 243 208;
+            --brand-500-rgb: 16 185 129;
+            --brand-600-rgb: 5 150 105;
+            --brand-700-rgb: 4 120 87;
+            --brand-800-rgb: 6 95 70;
+            --brand-900-rgb: 6 78 59;
+            --app-bg: #ecf4f0;
+            --surface: #ffffff;
+            --surface-soft: #f5fbf8;
+            --surface-muted: #e6f2ec;
+            --border-color: #d1e4da;
+            --text-main: #062b22;
+            --text-body: #113d32;
+            --text-muted: #4b7266;
+            --header-bg: rgba(255, 255, 255, 0.94);
+            --nav-bg: rgba(255, 255, 255, 0.96);
+            --gate-bg: radial-gradient(circle at top right, #065f46 0%, #062b22 55%, #021a14 100%);
+            --theme-meta: #059669;
+            --calc-key-bg: #e9f3ee;
+            --calc-key-hover: #d8eae1;
+            --calc-key-text: #062b22;
+            --calc-op-bg: rgba(5, 150, 105, 0.14);
+            --calc-op-text: #047857;
+        }
+
+        html[data-theme="sunset"] {
+            --brand-50-rgb: 255 247 237;
+            --brand-100-rgb: 255 237 213;
+            --brand-200-rgb: 254 215 170;
+            --brand-500-rgb: 245 158 11;
+            --brand-600-rgb: 217 119 6;
+            --brand-700-rgb: 180 83 9;
+            --brand-800-rgb: 146 64 14;
+            --brand-900-rgb: 120 53 15;
+            --app-bg: #f6f1ea;
+            --surface: #fffdf9;
+            --surface-soft: #faf5ee;
+            --surface-muted: #f2e8da;
+            --border-color: #e6d7c3;
+            --text-main: #291c11;
+            --text-body: #3d2a1b;
+            --text-muted: #7c6552;
+            --header-bg: rgba(255, 253, 249, 0.94);
+            --nav-bg: rgba(255, 253, 249, 0.96);
+            --gate-bg: radial-gradient(circle at top right, #92400e 0%, #291c11 55%, #160e08 100%);
+            --theme-meta: #d97706;
+            --calc-key-bg: #f3eadf;
+            --calc-key-hover: #e8dac9;
+            --calc-key-text: #291c11;
+            --calc-op-bg: rgba(217, 119, 6, 0.14);
+            --calc-op-text: #b45309;
+        }
+
+        html[data-theme="midnight"] {
+            --brand-50-rgb: 12 35 64;
+            --brand-100-rgb: 16 49 87;
+            --brand-200-rgb: 24 72 122;
+            --brand-500-rgb: 56 189 248;
+            --brand-600-rgb: 14 165 233;
+            --brand-700-rgb: 2 132 199;
+            --brand-800-rgb: 3 105 161;
+            --brand-900-rgb: 7 89 133;
+            --app-bg: #0b1120;
+            --surface: #131c31;
+            --surface-soft: #18233c;
+            --surface-muted: #1e293b;
+            --border-color: #26344d;
+            --text-main: #f1f5f9;
+            --text-body: #e2e8f0;
+            --text-muted: #94a3b8;
+            --header-bg: rgba(15, 23, 42, 0.92);
+            --nav-bg: rgba(15, 23, 42, 0.96);
+            --gate-bg: radial-gradient(circle at top right, #0c4a6e 0%, #0b1120 55%, #020617 100%);
+            --theme-meta: #0b1120;
+            --calc-key-bg: #1e293b;
+            --calc-key-hover: #2c3b53;
+            --calc-key-text: #f1f5f9;
+            --calc-op-bg: rgba(14, 165, 233, 0.2);
+            --calc-op-text: #38bdf8;
+        }
+
         /* Ocultar scrollbar en pestañas horizontales */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        body { -webkit-tap-highlight-color: transparent; }
+
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: var(--app-bg) !important;
+            color: var(--text-body) !important;
+        }
+
+        html.theme-transition,
+        html.theme-transition body,
+        html.theme-transition header,
+        html.theme-transition nav,
+        html.theme-transition main div,
+        html.theme-transition main section,
+        html.theme-transition button,
+        html.theme-transition input,
+        html.theme-transition select {
+            transition: background-color 0.28s ease, color 0.22s ease, border-color 0.28s ease !important;
+        }
+
+        header {
+            background-color: var(--header-bg) !important;
+            border-color: var(--border-color) !important;
+        }
+
+        #businessBottomNav,
+        #personalBottomNav {
+            background-color: var(--nav-bg) !important;
+            border-color: var(--border-color) !important;
+        }
+
+        #authGate,
+        #modeHub {
+            background: var(--gate-bg) !important;
+        }
+
+        /* Adaptación limpia para temas claros tintados (Esmeralda y Ámbar) */
+        html[data-theme="emerald"] .bg-white,
+        html[data-theme="sunset"] .bg-white {
+            background-color: var(--surface) !important;
+        }
+        html[data-theme="emerald"] .border-slate-200,
+        html[data-theme="sunset"] .border-slate-200,
+        html[data-theme="emerald"] .border-slate-100,
+        html[data-theme="sunset"] .border-slate-100 {
+            border-color: var(--border-color) !important;
+        }
+        html[data-theme="emerald"] .bg-slate-50,
+        html[data-theme="sunset"] .bg-slate-50 {
+            background-color: var(--surface-soft) !important;
+        }
+        html[data-theme="emerald"] .bg-slate-100,
+        html[data-theme="sunset"] .bg-slate-100 {
+            background-color: var(--surface-muted) !important;
+        }
+
+        /* Adaptación completa de alto contraste para tema oscuro (Noche Ejecutiva) */
+        html[data-theme="midnight"] .bg-white,
+        html[data-theme="midnight"] .bg-white\/95 {
+            background-color: var(--surface) !important;
+        }
+        html[data-theme="midnight"] .bg-slate-50,
+        html[data-theme="midnight"] .bg-slate-50\/70 {
+            background-color: var(--surface-soft) !important;
+        }
+        html[data-theme="midnight"] .bg-slate-100 {
+            background-color: var(--surface-muted) !important;
+        }
+        html[data-theme="midnight"] .hover\:bg-slate-100:hover,
+        html[data-theme="midnight"] .hover\:bg-slate-200:hover {
+            background-color: #273549 !important;
+        }
+        html[data-theme="midnight"] .border-slate-100,
+        html[data-theme="midnight"] .border-slate-200,
+        html[data-theme="midnight"] .border-slate-300 {
+            border-color: var(--border-color) !important;
+        }
+        html[data-theme="midnight"] .text-slate-900 {
+            color: #f8fafc !important;
+        }
+        html[data-theme="midnight"] .text-slate-800,
+        html[data-theme="midnight"] .text-slate-700 {
+            color: #e2e8f0 !important;
+        }
+        html[data-theme="midnight"] .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        html[data-theme="midnight"] .text-slate-500,
+        html[data-theme="midnight"] .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        html[data-theme="midnight"] .text-brand-600,
+        html[data-theme="midnight"] .text-brand-700 {
+            color: #38bdf8 !important;
+        }
+        html[data-theme="midnight"] .bg-brand-50,
+        html[data-theme="midnight"] .bg-brand-50\/60 {
+            background-color: rgba(14, 165, 233, 0.14) !important;
+        }
+        html[data-theme="midnight"] .bg-brand-100 {
+            background-color: rgba(14, 165, 233, 0.22) !important;
+        }
+        html[data-theme="midnight"] .border-brand-100,
+        html[data-theme="midnight"] .border-brand-200 {
+            border-color: rgba(56, 189, 248, 0.3) !important;
+        }
+        html[data-theme="midnight"] .bg-emerald-50,
+        html[data-theme="midnight"] .bg-emerald-50\/50 {
+            background-color: rgba(16, 185, 129, 0.13) !important;
+        }
+        html[data-theme="midnight"] .border-emerald-200 {
+            border-color: rgba(16, 185, 129, 0.32) !important;
+        }
+        html[data-theme="midnight"] .text-emerald-900,
+        html[data-theme="midnight"] .text-emerald-800,
+        html[data-theme="midnight"] .text-emerald-700 {
+            color: #6ee7b7 !important;
+        }
+        html[data-theme="midnight"] .bg-amber-50,
+        html[data-theme="midnight"] .bg-amber-50\/70 {
+            background-color: rgba(245, 158, 11, 0.13) !important;
+        }
+        html[data-theme="midnight"] .border-amber-200,
+        html[data-theme="midnight"] .border-amber-300 {
+            border-color: rgba(245, 158, 11, 0.32) !important;
+        }
+        html[data-theme="midnight"] .text-amber-800,
+        html[data-theme="midnight"] .text-amber-700 {
+            color: #fcd34d !important;
+        }
+        html[data-theme="midnight"] .bg-rose-50 {
+            background-color: rgba(244, 63, 94, 0.13) !important;
+        }
+        html[data-theme="midnight"] .border-rose-200 {
+            border-color: rgba(244, 63, 94, 0.32) !important;
+        }
+        html[data-theme="midnight"] .text-rose-700,
+        html[data-theme="midnight"] .text-rose-600 {
+            color: #fda4af !important;
+        }
+        html[data-theme="midnight"] input,
+        html[data-theme="midnight"] select,
+        html[data-theme="midnight"] textarea {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
+        html[data-theme="midnight"] input::placeholder {
+            color: #64748b !important;
+        }
+        html[data-theme="midnight"] #btnGoogle {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+        }
+        html[data-theme="midnight"] #btnGoogle .fa-google {
+            color: #dc2626 !important;
+        }
+        html[data-theme="midnight"] .ring-slate-200 {
+            --tw-ring-color: #334155 !important;
+        }
+        html[data-theme="midnight"] .bg-slate-900 {
+            background-color: #0f172a !important;
+        }
+        html[data-theme="midnight"] .bg-slate-900.text-white,
+        html[data-theme="midnight"] button.bg-slate-900 {
+            background-color: #1e293b !important;
+            border: 1px solid #334155;
+        }
+        html[data-theme="midnight"] #firebaseBar {
+            background-color: rgba(15, 23, 42, 0.96) !important;
+            border: 1px solid #334155;
+        }
+
+        /* ================= ANIMACIONES DE LA APP ================= */
+        @keyframes tabFadeIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes modalBackdropIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes modalBackdropOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        @keyframes modalPanelIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes modalPanelOut {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to { opacity: 0; transform: translateY(14px) scale(0.97); }
+        }
+        @keyframes cardPopIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes toastBounceIn {
+            0% { opacity: 0; transform: translate(-50%, -14px) scale(0.92); }
+            65% { opacity: 1; transform: translate(-50%, 2px) scale(1.02); }
+            100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        @keyframes calcResultPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        @keyframes hubReveal {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .anim-tab-enter {
+            animation: tabFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .anim-card-in {
+            animation: cardPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .anim-hub-enter > div {
+            animation: hubReveal 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .modal-opening {
+            animation: modalBackdropIn 0.2s ease-out both;
+        }
+        .modal-opening > div {
+            animation: modalPanelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .modal-closing {
+            animation: modalBackdropOut 0.16s ease-in both;
+            pointer-events: none;
+        }
+        .modal-closing > div {
+            animation: modalPanelOut 0.16s ease-in both;
+        }
+        .toast-active {
+            animation: toastBounceIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .calc-pop {
+            animation: calcResultPop 0.22s ease-out;
+        }
+
+        /* Micro-interacción táctil global para botones */
+        button, a[href], label.cursor-pointer {
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+        }
+        button:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        /* Selector visual de temas */
+        .theme-swatch-card {
+            border: 2px solid var(--border-color);
+            background-color: var(--surface-soft);
+            transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .theme-swatch-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.18);
+        }
+        .theme-swatch-card.active {
+            border-color: rgb(var(--brand-600-rgb));
+            box-shadow: 0 0 0 3px rgb(var(--brand-600-rgb) / 0.18);
+        }
+
+        /* Calculadora Integrada */
+        .calc-key {
+            background-color: var(--calc-key-bg);
+            color: var(--calc-key-text);
+            border-radius: 0.9rem;
+            font-weight: 700;
+            font-size: 1.05rem;
+            height: 3.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.06);
+        }
+        .calc-key:hover {
+            background-color: var(--calc-key-hover);
+        }
+        .calc-key.op {
+            background-color: var(--calc-op-bg);
+            color: var(--calc-op-text);
+            font-size: 1.2rem;
+        }
+        .calc-key.util {
+            background-color: rgba(148, 163, 184, 0.2);
+            color: var(--text-body);
+            font-size: 0.92rem;
+        }
+        .calc-key.eq {
+            background-color: rgb(var(--brand-600-rgb));
+            color: #ffffff;
+            font-size: 1.3rem;
+            box-shadow: 0 8px 18px -6px rgb(var(--brand-600-rgb) / 0.55);
+        }
+        .calc-key.eq:hover {
+            background-color: rgb(var(--brand-700-rgb));
+        }
+
+        /* Elevación sutil para tarjetas en desktop */
+        @media (hover: hover) {
+            main .rounded-2xl.shadow-sm:hover {
+                box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.18);
+            }
+        }
+
+        /* Respeta preferencia del sistema de movimiento reducido */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen pb-24 md:pb-12">
@@ -194,13 +637,16 @@
                         </div>
                     </div>
 
-                    <!-- Botones rápidos móvil: Cambiar modo + Ajustes -->
+                    <!-- Botones rápidos móvil: Calculadora + Cambiar modo + Ajustes -->
                     <div class="flex items-center gap-1.5 md:hidden shrink-0">
+                        <button type="button" onclick="openCalculatorModal()" class="w-9 h-9 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 flex items-center justify-center" title="Calculadora integrada">
+                            <i class="fa-solid fa-calculator text-sm"></i>
+                        </button>
                         <button type="button" onclick="openModeHub()" class="h-9 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1" title="Cambiar entre Negocio y Personal">
                             <i class="fa-solid fa-repeat text-[10px]"></i>
                             <span>Área</span>
                         </button>
-                        <button onclick="openSettingsModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center" title="Ajustes y Respaldo">
+                        <button onclick="openSettingsModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center" title="Ajustes, Temas y Sesión">
                             <i class="fa-solid fa-gear"></i>
                         </button>
                     </div>
@@ -240,14 +686,20 @@
                         <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
                     </a>
 
+                    <!-- Botón Calculadora integrada (desktop) -->
+                    <button type="button" onclick="openCalculatorModal()" class="hidden md:flex h-8 px-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-[11px] font-bold items-center gap-1.5 shrink-0 transition" title="Abrir calculadora integrada con conversor de tasas">
+                        <i class="fa-solid fa-calculator text-xs"></i>
+                        <span class="hidden lg:inline">Calculadora</span>
+                    </button>
+
                     <!-- Botón Cambiar Área (desktop) -->
                     <button type="button" onclick="openModeHub()" class="hidden md:flex bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl items-center gap-1.5 shrink-0 transition" title="Cambiar entre Mi Negocio y Gastos Personales">
                         <i class="fa-solid fa-repeat text-[10px]"></i>
                         <span>Cambiar</span>
                     </button>
 
-                    <!-- Botón Ajustes / Respaldo en desktop -->
-                    <button onclick="openSettingsModal()" class="hidden md:flex w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 items-center justify-center shrink-0 transition" title="Tasas, Respaldo y Ajustes">
+                    <!-- Botón Ajustes / Temas / Sesión en desktop -->
+                    <button onclick="openSettingsModal()" class="hidden md:flex w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 items-center justify-center shrink-0 transition" title="Tasas, Temas, Sesión y Respaldo">
                         <i class="fa-solid fa-gear"></i>
                     </button>
                 </div>
@@ -975,7 +1427,11 @@
                 <div id="saleCreditFields" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2.5">
                     <p class="text-[11px] font-bold text-amber-800 uppercase">Datos del Deudor y Cuotas</p>
                     <input type="text" id="saleClientName" placeholder="Nombre del cliente" class="w-full bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs">
-                    <input type="text" id="saleClientPhone" placeholder="Teléfono WhatsApp (ej: 04141234567)" class="w-full bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs">
+                    <div class="flex gap-1.5">
+                        <input type="text" id="saleClientPhone" placeholder="WhatsApp (ej: 04141234567)" class="flex-1 min-w-0 bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs">
+                        <button type="button" onclick="pastePhoneInto('saleClientPhone')" class="px-2.5 py-1.5 bg-white hover:bg-amber-100 border border-amber-300 text-amber-800 rounded-lg text-xs" title="Pegar número"><i class="fa-regular fa-paste"></i></button>
+                        <button type="button" onclick="pickContactForPhone('saleClientPhone', 'saleClientName')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs" title="Añadir desde contactos / WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+                    </div>
                     <div class="grid grid-cols-3 gap-2">
                         <div>
                             <label class="block text-[10px] font-bold text-amber-800">Abono ($)</label>
@@ -1070,8 +1526,12 @@
                     <input type="text" id="debName" required placeholder="Ej: María Pérez" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono (opcional, para WhatsApp)</label>
-                    <input type="text" id="debPhone" placeholder="Ej: 584141234567" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Teléfono WhatsApp (opcional)</label>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="debPhone" placeholder="Ej: 04141234567 o 584141234567" class="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                        <button type="button" onclick="pastePhoneInto('debPhone')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold" title="Pegar número"><i class="fa-regular fa-paste"></i></button>
+                        <button type="button" onclick="pickContactForPhone('debPhone', 'debName')" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1" title="Elegir de contactos / WhatsApp"><i class="fa-brands fa-whatsapp text-sm"></i></button>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Concepto / Producto</label>
@@ -1113,12 +1573,83 @@
         </div>
     </div>
 
-    <!-- Modal: Ajustes, Negocio, Tasas y Respaldo JSON -->
+    <!-- Modal: Ajustes, Temas, Cuenta, Tasas y Respaldo JSON -->
     <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-base font-extrabold text-slate-900">Negocio, Tasas y Respaldo</h3>
-                <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-brand-600"></i> Configuración
+                </h3>
+                <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Selector de 4 Temas -->
+            <div class="mb-4 bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <p class="text-[11px] font-bold text-slate-600 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-palette text-brand-600"></i> Tema de la App
+                    </p>
+                    <span id="activeThemeLabel" class="text-[10px] font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded-full">Azul Clásico</span>
+                </div>
+                <div id="themePickerGrid" class="grid grid-cols-2 gap-2">
+                    <button type="button" data-theme-choice="ocean" onclick="setAppTheme('ocean')" class="theme-swatch-card rounded-xl p-2.5 text-left flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center shadow-sm border border-black/10" style="background: linear-gradient(135deg, #2563eb 50%, #eef2f7 50%);"></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-extrabold text-slate-900 leading-tight truncate">Azul Clásico</span>
+                            <span class="block text-[10px] text-slate-500">Claro · Limpio</span>
+                        </span>
+                        <i class="theme-check fa-solid fa-circle-check text-brand-600 text-xs hidden"></i>
+                    </button>
+                    <button type="button" data-theme-choice="emerald" onclick="setAppTheme('emerald')" class="theme-swatch-card rounded-xl p-2.5 text-left flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center shadow-sm border border-black/10" style="background: linear-gradient(135deg, #059669 50%, #ecf4f0 50%);"></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-extrabold text-slate-900 leading-tight truncate">Esmeralda Pro</span>
+                            <span class="block text-[10px] text-slate-500">Fresco · Verde</span>
+                        </span>
+                        <i class="theme-check fa-solid fa-circle-check text-brand-600 text-xs hidden"></i>
+                    </button>
+                    <button type="button" data-theme-choice="sunset" onclick="setAppTheme('sunset')" class="theme-swatch-card rounded-xl p-2.5 text-left flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center shadow-sm border border-black/10" style="background: linear-gradient(135deg, #d97706 50%, #f6f1ea 50%);"></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-extrabold text-slate-900 leading-tight truncate">Ámbar Cálido</span>
+                            <span class="block text-[10px] text-slate-500">Arena · Cálido</span>
+                        </span>
+                        <i class="theme-check fa-solid fa-circle-check text-brand-600 text-xs hidden"></i>
+                    </button>
+                    <button type="button" data-theme-choice="midnight" onclick="setAppTheme('midnight')" class="theme-swatch-card rounded-xl p-2.5 text-left flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center shadow-sm border border-white/15" style="background: linear-gradient(135deg, #0ea5e9 50%, #0b1120 50%);"></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-extrabold text-slate-900 leading-tight truncate">Noche Ejecutiva</span>
+                            <span class="block text-[10px] text-slate-500">Oscuro · Suave</span>
+                        </span>
+                        <i class="theme-check fa-solid fa-circle-check text-brand-600 text-xs hidden"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tarjeta elegante de Cuenta y Cerrar Sesión -->
+            <div id="settingsAccountCard" class="mb-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-3.5 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div id="settingsUserAvatar" class="w-11 h-11 rounded-2xl bg-brand-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span id="settingsUserName" class="text-xs font-extrabold text-slate-900 truncate">Cuenta sin conectar</span>
+                            <span id="settingsSyncDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                        </div>
+                        <p id="settingsUserEmail" class="text-[11px] text-slate-500 truncate">Modo local en este dispositivo</p>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <span id="settingsSessionHint" class="text-[10px] font-semibold text-slate-500 flex items-center gap-1">
+                        <i class="fa-solid fa-cloud text-brand-500"></i> Tus datos están protegidos
+                    </span>
+                    <button id="settingsAuthActionBtn" type="button" onclick="window.cloudAuth.openGate()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0">
+                        <i class="fa-solid fa-right-to-bracket text-[11px]"></i>
+                        <span>Iniciar sesión</span>
+                    </button>
+                </div>
             </div>
             
             <div class="space-y-3 mb-5">
@@ -1250,6 +1781,188 @@
         </div>
     </div>
 
+    <!-- Modal: Añadir / Editar Número de WhatsApp del Deudor -->
+    <div id="debtorPhoneModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-extrabold text-slate-900 leading-tight">WhatsApp del Deudor</h3>
+                        <p id="debPhoneModalSub" class="text-[11px] text-slate-500 truncate">Añade el número para enviar recordatorios</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('debtorPhoneModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <input type="hidden" id="debPhoneTargetId">
+            <input type="hidden" id="debPhoneTargetInstId">
+
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-600">Número de WhatsApp</label>
+                <div class="flex gap-1.5">
+                    <input type="tel" id="debPhoneQuickInput" inputmode="tel" placeholder="Ej: 04141234567 o +584141234567" class="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" oninput="updatePhoneQuickPreview()">
+                    <button type="button" onclick="pastePhoneInto('debPhoneQuickInput', updatePhoneQuickPreview)" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold shrink-0" title="Pegar número copiado">
+                        <i class="fa-regular fa-paste"></i>
+                    </button>
+                </div>
+                <div id="debPhonePreviewRow" class="flex items-center justify-between text-[11px] bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-emerald-800">
+                    <span class="truncate"><i class="fa-brands fa-whatsapp mr-1 text-emerald-600"></i><strong id="debPhoneNormalizedPreview">Escribe un número (ej: 0414...)</strong></span>
+                    <button type="button" onclick="testDebtorWhatsAppChat()" class="font-bold text-emerald-700 hover:underline shrink-0 ml-2">Probar</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="pickContactForPhone('debPhoneQuickInput', null, updatePhoneQuickPreview)" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-address-book text-emerald-600"></i> Contactos
+                </button>
+                <button type="button" onclick="openWhatsAppToPick()" class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp"></i> Abrir WhatsApp
+                </button>
+            </div>
+
+            <div class="space-y-2 pt-1">
+                <button type="button" onclick="saveDebtorPhone(true)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="fa-brands fa-whatsapp text-sm"></i> Guardar y Enviar Recordatorio
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="closeModal('debtorPhoneModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+                    <button type="button" onclick="saveDebtorPhone(false)" class="bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl text-xs">Solo Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal elegante: Confirmación de Cerrar Sesión -->
+    <div id="logoutConfirmModal" class="hidden fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl text-center space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shadow-sm">
+                <i class="fa-solid fa-arrow-right-from-bracket text-2xl"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-lg font-extrabold text-slate-900">¿Cerrar sesión?</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Saldrás de tu cuenta actual en este dispositivo. Podrás volver a entrar cuando quieras con tu correo o Google.
+                </p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center gap-3 text-left">
+                <div id="logoutUserAvatar" class="w-10 h-10 rounded-xl bg-brand-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p id="logoutUserName" class="text-xs font-extrabold text-slate-900 truncate">Usuario</p>
+                    <p id="logoutUserEmail" class="text-[11px] text-slate-500 truncate">correo@ejemplo.com</p>
+                </div>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
+                    <i class="fa-solid fa-cloud-check mr-0.5"></i> Nube
+                </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="closeModal('logoutConfirmModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-xs">
+                    Quedarme
+                </button>
+                <button id="btnConfirmLogout" type="button" onclick="window.cloudAuth.confirmLogout()" class="bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Sí, salir</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Calculadora Integrada con Conversor de Tasas -->
+    <div id="calculatorModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-xs md:max-w-sm rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                        <i class="fa-solid fa-calculator text-sm"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900 leading-tight">Calculadora</h3>
+                        <p class="text-[10px] text-slate-500 font-medium">Con conversión en vivo a tasas</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="calcCopyResult()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1" title="Copiar resultado">
+                        <i class="fa-regular fa-copy"></i> Copiar
+                    </button>
+                    <button type="button" onclick="closeModal('calculatorModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <!-- Pantalla -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-right space-y-1">
+                <div id="calcHistoryLine" class="text-[10px] text-slate-400 font-semibold h-3.5 truncate"></div>
+                <div id="calcExprDisplay" class="text-xs font-bold text-slate-500 min-h-[1rem] break-all">0</div>
+                <div id="calcResultDisplay" class="text-3xl font-extrabold text-slate-900 tracking-tight truncate">0</div>
+            </div>
+
+            <!-- Tira de conversión automática usando las tasas de la app -->
+            <div class="bg-brand-50/70 border border-brand-100 rounded-2xl p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] font-bold">
+                    <span class="text-brand-700 uppercase">Base de conversión</span>
+                    <div class="flex gap-1">
+                        <button type="button" data-calc-base="usd" onclick="setCalcBase('usd')" class="calc-base-btn px-2 py-0.5 rounded-md bg-brand-600 text-white">USD</button>
+                        <button type="button" data-calc-base="bs" onclick="setCalcBase('bs')" class="calc-base-btn px-2 py-0.5 rounded-md text-brand-700 hover:bg-brand-100">Bs</button>
+                        <button type="button" data-calc-base="eur" onclick="setCalcBase('eur')" class="calc-base-btn px-2 py-0.5 rounded-md text-brand-700 hover:bg-brand-100">EUR</button>
+                    </div>
+                </div>
+                <div id="calcConvGrid" class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                    <div class="bg-white rounded-xl py-1.5 px-1 border border-brand-100">
+                        <span class="text-slate-400 block font-bold">BCV</span>
+                        <span id="calcConvBcv" class="font-extrabold text-slate-900 truncate block">Bs 0,00</span>
+                    </div>
+                    <div class="bg-white rounded-xl py-1.5 px-1 border border-brand-100">
+                        <span class="text-slate-400 block font-bold">USDT</span>
+                        <span id="calcConvUsdt" class="font-extrabold text-slate-900 truncate block">Bs 0,00</span>
+                    </div>
+                    <div class="bg-white rounded-xl py-1.5 px-1 border border-brand-100">
+                        <span class="text-slate-400 block font-bold">EUR</span>
+                        <span id="calcConvEur" class="font-extrabold text-slate-900 truncate block">€0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Atajos rápidos de negocio -->
+            <div class="flex gap-1.5">
+                <button type="button" onclick="calcApplyPercent(16)" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">+16% IVA</button>
+                <button type="button" onclick="calcApplyPercent(3)" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">+3% IGTF</button>
+                <button type="button" onclick="calcApplyPercent(-10)" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">-10%</button>
+                <button type="button" onclick="calcApplyPercent(20)" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">+20%</button>
+            </div>
+
+            <!-- Teclado -->
+            <div class="grid grid-cols-4 gap-2">
+                <button type="button" onclick="calcClear()" class="calc-key util text-rose-600">C</button>
+                <button type="button" onclick="calcBackspace()" class="calc-key util" aria-label="Borrar"><i class="fa-solid fa-delete-left"></i></button>
+                <button type="button" onclick="calcInput('%')" class="calc-key util">%</button>
+                <button type="button" onclick="calcInput('/')" class="calc-key op">÷</button>
+
+                <button type="button" onclick="calcInput('7')" class="calc-key">7</button>
+                <button type="button" onclick="calcInput('8')" class="calc-key">8</button>
+                <button type="button" onclick="calcInput('9')" class="calc-key">9</button>
+                <button type="button" onclick="calcInput('*')" class="calc-key op">×</button>
+
+                <button type="button" onclick="calcInput('4')" class="calc-key">4</button>
+                <button type="button" onclick="calcInput('5')" class="calc-key">5</button>
+                <button type="button" onclick="calcInput('6')" class="calc-key">6</button>
+                <button type="button" onclick="calcInput('-')" class="calc-key op">−</button>
+
+                <button type="button" onclick="calcInput('1')" class="calc-key">1</button>
+                <button type="button" onclick="calcInput('2')" class="calc-key">2</button>
+                <button type="button" onclick="calcInput('3')" class="calc-key">3</button>
+                <button type="button" onclick="calcInput('+')" class="calc-key op">+</button>
+
+                <button type="button" onclick="calcInput('00')" class="calc-key text-sm">00</button>
+                <button type="button" onclick="calcInput('0')" class="calc-key">0</button>
+                <button type="button" onclick="calcInput('.')" class="calc-key">.</button>
+                <button type="button" onclick="calcEquals()" class="calc-key eq">=</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Notificación Toast -->
     <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-[60] flex items-center gap-2">
         <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
@@ -1305,11 +2018,57 @@
             }
         }
 
+        const APP_THEMES = {
+            ocean: { name: 'Azul Clásico', meta: '#2563eb' },
+            emerald: { name: 'Esmeralda Pro', meta: '#059669' },
+            sunset: { name: 'Ámbar Cálido', meta: '#d97706' },
+            midnight: { name: 'Noche Ejecutiva', meta: '#0b1120' }
+        };
+
+        function getValidTheme(t) {
+            return (t && APP_THEMES[t]) ? t : 'ocean';
+        }
+
+        function applyTheme(themeId, { animate = false } = {}) {
+            const valid = getValidTheme(themeId);
+            const html = document.documentElement;
+            if (animate) {
+                html.classList.add('theme-transition');
+                clearTimeout(window.__themeTransTimer);
+                window.__themeTransTimer = setTimeout(() => html.classList.remove('theme-transition'), 340);
+            }
+            html.setAttribute('data-theme', valid);
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', APP_THEMES[valid].meta);
+            try { localStorage.setItem('gfp_theme', valid); } catch (_) {}
+            renderThemePicker(valid);
+        }
+
+        function setAppTheme(themeId) {
+            const valid = getValidTheme(themeId);
+            state.theme = valid;
+            applyTheme(valid, { animate: true });
+            saveState();
+            showToast(`Tema: ${APP_THEMES[valid].name}`);
+        }
+
+        function renderThemePicker(activeId = getValidTheme(state?.theme || document.documentElement.getAttribute('data-theme'))) {
+            const label = document.getElementById('activeThemeLabel');
+            if (label) label.textContent = APP_THEMES[activeId].name;
+            document.querySelectorAll('#themePickerGrid [data-theme-choice]').forEach(btn => {
+                const isActive = btn.dataset.themeChoice === activeId;
+                btn.classList.toggle('active', isActive);
+                const check = btn.querySelector('.theme-check');
+                if (check) check.classList.toggle('hidden', !isActive);
+            });
+        }
+
         function getDefaultData() {
             const today = getTodayStr();
             return {
                 businessName: DEFAULT_BUSINESS_NAME,
                 businessTagline: DEFAULT_BUSINESS_TAGLINE,
+                theme: getValidTheme(localStorage.getItem('gfp_theme') || 'ocean'),
                 autoSyncBcv: true,
                 ratesMeta: { source: 'bcv.org.ve', fechaValor: 'Lunes, 28 Diciembre 2026', updatedAt: null },
                 activeRate: 'bcv',
@@ -1362,6 +2121,7 @@
                         if (typeof parsed.businessTagline !== 'string' || !parsed.businessTagline.trim()) parsed.businessTagline = DEFAULT_BUSINESS_TAGLINE;
                         if (typeof parsed.autoSyncBcv !== 'boolean') parsed.autoSyncBcv = true;
                         if (!parsed.ratesMeta || typeof parsed.ratesMeta !== 'object') parsed.ratesMeta = null;
+                        parsed.theme = getValidTheme(parsed.theme || localStorage.getItem('gfp_theme') || 'ocean');
                         ensurePersonalState(parsed);
                         return parsed;
                     }
@@ -1393,18 +2153,27 @@
             document.getElementById('toastIcon').className = isError
                 ? 'fa-solid fa-circle-exclamation text-rose-400'
                 : 'fa-solid fa-circle-check text-emerald-400';
-            el.classList.remove('opacity-0', 'pointer-events-none');
-            el.classList.add('opacity-100');
+            el.classList.remove('opacity-0', 'pointer-events-none', 'toast-active');
+            void el.offsetWidth;
+            el.classList.add('opacity-100', 'toast-active');
             clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
-                el.classList.remove('opacity-100');
+                el.classList.remove('opacity-100', 'toast-active');
                 el.classList.add('opacity-0', 'pointer-events-none');
             }, 2500);
         }
 
         function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
-            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.querySelectorAll('.tab-content').forEach(s => {
+                s.classList.add('hidden');
+                s.classList.remove('anim-tab-enter');
+            });
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) {
+                target.classList.remove('hidden');
+                void target.offsetWidth;
+                target.classList.add('anim-tab-enter');
+            }
             document.querySelectorAll('.desktop-tab-btn').forEach(btn => {
                 const active = btn.dataset.tab === tabId;
                 btn.className = active
@@ -1419,8 +2188,26 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        const __modalCloseTimers = {};
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            clearTimeout(__modalCloseTimers[id]);
+            el.classList.remove('hidden', 'modal-closing', 'modal-opening');
+            void el.offsetWidth;
+            el.classList.add('modal-opening');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el || el.classList.contains('hidden')) return;
+            clearTimeout(__modalCloseTimers[id]);
+            el.classList.remove('modal-opening');
+            el.classList.add('modal-closing');
+            __modalCloseTimers[id] = setTimeout(() => {
+                el.classList.add('hidden');
+                el.classList.remove('modal-closing');
+            }, 160);
+        }
 
         function renderBusinessHeader() {
             const name = getBusinessName();
@@ -1440,6 +2227,7 @@
 
         function renderAll() {
             ensurePersonalState(state);
+            applyTheme(state.theme || 'ocean', { animate: false });
             renderBusinessHeader();
             renderHeaderRates();
             renderDashboard();
@@ -1448,6 +2236,7 @@
             renderDebtors();
             renderPersonalAll();
             renderModeHub();
+            if (typeof updateCalcConversion === 'function') updateCalcConversion();
         }
 
         function renderBcvMeta() {
@@ -1525,21 +2314,29 @@
             const remEl = document.getElementById('dashRemindersList');
             remEl.innerHTML = dueReminders.length === 0
                 ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center text-xs text-slate-500">🎉 No tienes cobros pendientes para hoy ni cuotas vencidas.</div>`
-                : dueReminders.map(({ debtor, inst, isOverdue }) => `
-                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${isOverdue ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'}">
-                        <div class="min-w-0">
+                : dueReminders.map(({ debtor, inst, isOverdue }, idx) => {
+                    const cleanPhone = normalizeWhatsAppPhone(debtor.phone);
+                    return `
+                    <div class="anim-card-in flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-3 rounded-xl border ${isOverdue ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'}" style="animation-delay:${Math.min(idx * 40, 240)}ms">
+                        <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isOverdue ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white'}">${isOverdue ? 'VENCIDA' : 'HOY'}</span>
-                                <p class="text-xs font-extrabold text-slate-900 truncate">${debtor.name}</p>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${isOverdue ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white'}">${isOverdue ? 'VENCIDA' : 'HOY'}</span>
+                                <p class="text-xs font-extrabold text-slate-900 truncate">${escapeHTML(debtor.name)}</p>
                             </div>
                             <p class="text-[11px] text-slate-600 mt-0.5">Cuota #${inst.num}: <strong>${fmtUSD(inst.amount)}</strong> (${fmtBs(inst.amount)})</p>
+                            ${cleanPhone
+                                ? `<button type="button" onclick="openDebtorPhoneModal('${debtor.id}', '${inst.id}')" class="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 hover:underline"><i class="fa-brands fa-whatsapp"></i> +${cleanPhone} <i class="fa-solid fa-pen text-[8px] opacity-70"></i></button>`
+                                : `<button type="button" onclick="openDebtorPhoneModal('${debtor.id}', '${inst.id}')" class="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/80 hover:bg-emerald-200/80 px-2 py-0.5 rounded-md"><i class="fa-brands fa-whatsapp"></i> + Añadir número</button>`
+                            }
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button onclick="sendWhatsAppReminder('${debtor.id}', '${inst.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg"><i class="fa-brands fa-whatsapp"></i></button>
-                            <button onclick="markInstallmentPaid('${debtor.id}', '${inst.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">Cobrar</button>
+                            <button type="button" onclick="openDebtorPhoneModal('${debtor.id}', '${inst.id}')" class="bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-700 text-[11px] font-bold px-2 py-1.5 rounded-lg" title="${cleanPhone ? 'Editar número WhatsApp' : 'Añadir número desde WhatsApp'}"><i class="fa-solid fa-user-plus text-[10px]"></i></button>
+                            <button type="button" onclick="sendWhatsAppReminder('${debtor.id}', '${inst.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg" title="Enviar recordatorio por WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+                            <button type="button" onclick="markInstallmentPaid('${debtor.id}', '${inst.id}')" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">Cobrar</button>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
 
             const lowStock = state.products.filter(p => p.stock <= 3);
             const lowEl = document.getElementById('dashLowStockList');
@@ -1639,20 +2436,32 @@
                 list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">No tienes deudores registrados.</div>`;
                 return;
             }
-            list.innerHTML = state.debtors.map(d => {
+            list.innerHTML = state.debtors.map((d, idx) => {
                 const pendingTotal = d.installments.filter(i => !i.paid).reduce((acc, i) => acc + i.amount, 0);
                 const allPaid = pendingTotal <= 0.001;
+                const cleanPhone = normalizeWhatsAppPhone(d.phone);
+                const firstUnpaid = d.installments.find(i => !i.paid);
                 return `
-                    <div class="bg-white border ${allPaid ? 'border-emerald-200' : 'border-slate-200'} rounded-2xl p-4 shadow-sm">
+                    <div class="anim-card-in bg-white border ${allPaid ? 'border-emerald-200' : 'border-slate-200'} rounded-2xl p-4 shadow-sm" style="animation-delay:${Math.min(idx * 45, 270)}ms">
                         <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="text-base font-extrabold text-slate-900">${d.name}</h3>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-base font-extrabold text-slate-900">${escapeHTML(d.name)}</h3>
                                     ${allPaid ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">SOLVENTE</span>` : ''}
                                 </div>
-                                <p class="text-xs text-slate-500">${d.concept} · Total: <strong>${fmtUSD(d.total)}</strong></p>
+                                <p class="text-xs text-slate-500">${escapeHTML(d.concept)} · Total: <strong>${fmtUSD(d.total)}</strong></p>
+                                <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                    ${cleanPhone
+                                        ? `<button type="button" onclick="openDebtorPhoneModal('${d.id}', '${firstUnpaid ? firstUnpaid.id : ''}')" class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-lg" title="Cambiar número de WhatsApp">
+                                                <i class="fa-brands fa-whatsapp text-emerald-600"></i> +${cleanPhone} <i class="fa-solid fa-pen text-[9px] opacity-70"></i>
+                                           </button>`
+                                        : `<button type="button" onclick="openDebtorPhoneModal('${d.id}', '${firstUnpaid ? firstUnpaid.id : ''}')" class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg shadow-sm" title="Añadir número directamente para WhatsApp">
+                                                <i class="fa-brands fa-whatsapp"></i> + Añadir número de WhatsApp
+                                           </button>`
+                                    }
+                                </div>
                             </div>
-                            <div class="text-right">
+                            <div class="text-right shrink-0">
                                 <p class="text-[10px] font-bold text-slate-400 uppercase">Pendiente</p>
                                 <p class="text-lg font-extrabold ${allPaid ? 'text-emerald-600' : 'text-amber-600'}">${fmtUSD(pendingTotal)}</p>
                                 <p class="text-[11px] text-slate-500">${fmtBs(pendingTotal, d.rateType || state.activeRate)}</p>
@@ -1676,8 +2485,9 @@
                                         </div>
                                         ${!inst.paid ? `
                                             <div class="flex items-center gap-1.5">
-                                                <button onclick="sendWhatsAppReminder('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp"></i> Recordar</button>
-                                                <button onclick="markInstallmentPaid('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">Marcar Pagada</button>
+                                                <button type="button" onclick="openDebtorPhoneModal('${d.id}', '${inst.id}')" class="bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg flex items-center justify-center gap-1" title="${cleanPhone ? 'Editar número WhatsApp' : 'Añadir número desde WhatsApp'}"><i class="fa-solid fa-user-plus text-[10px]"></i><span class="hidden sm:inline">${cleanPhone ? 'Tel.' : '+Tel.'}</span></button>
+                                                <button type="button" onclick="sendWhatsAppReminder('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp"></i> Recordar</button>
+                                                <button type="button" onclick="markInstallmentPaid('${d.id}', '${inst.id}')" class="flex-1 sm:flex-none bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">Marcar Pagada</button>
                                             </div>
                                         ` : ''}
                                     </div>
@@ -1773,15 +2583,352 @@
 
         function deleteDebtor(id) { state.debtors = state.debtors.filter(d => d.id !== id); saveState(); renderAll(); showToast('Deudor eliminado'); }
 
+        /* ================= WHATSAPP DIRECTO DE DEUDORES ================= */
+        function normalizeWhatsAppPhone(raw) {
+            let digits = String(raw || '').replace(/\D/g, '');
+            if (!digits) return '';
+            // Formato Venezuela: 0414/0412/0424/0416/0426/0212 -> 58414...
+            if (digits.startsWith('0') && digits.length === 11) {
+                digits = '58' + digits.slice(1);
+            } else if (digits.length === 10 && /^(412|414|416|424|426|422|212)/.test(digits)) {
+                digits = '58' + digits;
+            }
+            return digits;
+        }
+
+        function openDebtorPhoneModal(debtorId, instId = '') {
+            const d = state.debtors.find(x => x.id === debtorId);
+            if (!d) return;
+            document.getElementById('debPhoneTargetId').value = d.id;
+            document.getElementById('debPhoneTargetInstId').value = instId || (d.installments.find(i => !i.paid)?.id || '');
+            document.getElementById('debPhoneModalSub').textContent = `${d.name} · ${d.concept}`;
+            document.getElementById('debPhoneQuickInput').value = d.phone || '';
+            updatePhoneQuickPreview();
+            openModal('debtorPhoneModal');
+            setTimeout(() => document.getElementById('debPhoneQuickInput')?.focus(), 180);
+        }
+
+        function updatePhoneQuickPreview() {
+            const raw = document.getElementById('debPhoneQuickInput')?.value || '';
+            const norm = normalizeWhatsAppPhone(raw);
+            const el = document.getElementById('debPhoneNormalizedPreview');
+            if (!el) return;
+            el.textContent = norm ? `Se guardará como: +${norm}` : 'Escribe un número (ej: 0414...)';
+        }
+
+        async function pastePhoneInto(inputId, onAfter) {
+            try {
+                const text = await navigator.clipboard.readText();
+                const norm = normalizeWhatsAppPhone(text);
+                if (!norm) { showToast('El portapapeles no tiene un número válido', true); return; }
+                const input = document.getElementById(inputId);
+                if (input) input.value = text.trim();
+                if (typeof onAfter === 'function') onAfter();
+                showToast('Número pegado');
+            } catch (_) {
+                showToast('Pega el número manualmente en el campo', true);
+            }
+        }
+
+        async function pickContactForPhone(phoneInputId, nameInputId = null, onAfter = null) {
+            const supported = ('contacts' in navigator && 'select' in navigator.contacts);
+            if (!supported) {
+                showToast('Copia el número desde WhatsApp y pulsa Pegar', true);
+                document.getElementById(phoneInputId)?.focus();
+                return;
+            }
+            try {
+                const props = nameInputId ? ['name', 'tel'] : ['tel'];
+                const picked = await navigator.contacts.select(props, { multiple: false });
+                if (!picked || !picked.length) return;
+                const contact = picked[0];
+                const tel = Array.isArray(contact.tel) && contact.tel[0] ? contact.tel[0] : '';
+                if (tel) {
+                    const pEl = document.getElementById(phoneInputId);
+                    if (pEl) pEl.value = tel;
+                }
+                if (nameInputId && Array.isArray(contact.name) && contact.name[0]) {
+                    const nEl = document.getElementById(nameInputId);
+                    if (nEl && !nEl.value.trim()) nEl.value = contact.name[0];
+                }
+                if (typeof onAfter === 'function') onAfter();
+                showToast('Contacto añadido');
+            } catch (_) {
+                showToast('No se pudo abrir la agenda', true);
+            }
+        }
+
+        function testDebtorWhatsAppChat() {
+            const norm = normalizeWhatsAppPhone(document.getElementById('debPhoneQuickInput')?.value || '');
+            if (!norm) { showToast('Escribe primero un número válido', true); return; }
+            window.open(`https://wa.me/${norm}`, '_blank');
+        }
+
+        function openWhatsAppToPick() {
+            window.open('https://wa.me/', '_blank');
+        }
+
+        function saveDebtorPhone(sendReminderAfter = false) {
+            const debtorId = document.getElementById('debPhoneTargetId')?.value;
+            const instId = document.getElementById('debPhoneTargetInstId')?.value;
+            const d = state.debtors.find(x => x.id === debtorId);
+            if (!d) return;
+            const norm = normalizeWhatsAppPhone(document.getElementById('debPhoneQuickInput')?.value || '');
+            if (!norm || norm.length < 10) {
+                showToast('Ingresa un número de WhatsApp válido', true);
+                return;
+            }
+            d.phone = norm;
+            saveState();
+            renderAll();
+            closeModal('debtorPhoneModal');
+            showToast(`WhatsApp guardado: +${norm}`);
+            if (sendReminderAfter) {
+                const targetInstId = instId || d.installments.find(i => !i.paid)?.id;
+                if (targetInstId) setTimeout(() => sendWhatsAppReminder(d.id, targetInstId), 180);
+            }
+        }
+
         function sendWhatsAppReminder(debtorId, instId) {
             const d = state.debtors.find(x => x.id === debtorId); if (!d) return;
             const inst = d.installments.find(i => i.id === instId); if (!inst) return;
             const rt = d.rateType || state.activeRate;
             const biz = getBusinessName();
             const msg = `Hola *${d.name}*, te saluda *${biz}* y te recuerda amablemente tu cuota *#${inst.num}* por *${d.concept}*:\n\n💵 Monto: *${fmtUSD(inst.amount)}*\n💰 Equivalente: *${fmtBs(inst.amount, rt)}* (Tasa ${getRateName(rt)})\n📅 Fecha de cobro: *${formatDateES(inst.dueDate)}*\n\n¡Muchas gracias!`;
-            const phone = (d.phone || '').replace(/\D/g, '');
+            const phone = normalizeWhatsAppPhone(d.phone);
             window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
         }
+
+        /* ================= CALCULADORA INTEGRADA ================= */
+        let calcExpr = '';
+        let calcBase = 'usd';
+        let calcLastValue = 0;
+
+        function safeEvaluateExpression(expr) {
+            // Reemplazar porcentajes simples: ej. 100+16% -> 100+(100*16/100) o 50% -> (50/100)
+            let clean = String(expr || '').replace(/[^0-9+\-*/.%() ]/g, '').trim();
+            if (!clean) return 0;
+            clean = clean.replace(/(\d+(?:\.\d+)?)\s*([+\-])\s*(\d+(?:\.\d+)?)%/g, '($1$2($1*$3/100))');
+            clean = clean.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+            // Eliminar operadores finales sueltos para vista previa segura
+            clean = clean.replace(/[+\-*/.]+$/, '');
+            if (!clean) return 0;
+            // Tokenizador / Shunting-yard seguro (sin eval ni Function)
+            const tokens = [];
+            let i = 0;
+            while (i < clean.length) {
+                const ch = clean[i];
+                if (ch === ' ') { i++; continue; }
+                if (/[0-9.]/.test(ch)) {
+                    let num = '';
+                    while (i < clean.length && /[0-9.]/.test(clean[i])) num += clean[i++];
+                    if (num === '.' || num.split('.').length > 2) return NaN;
+                    tokens.push({ t: 'num', v: parseFloat(num) });
+                } else if ('+-*/()'.includes(ch)) {
+                    // Manejar signo unario - o +
+                    const prev = tokens[tokens.length - 1];
+                    if ((ch === '-' || ch === '+') && (!prev || (prev.t === 'op' && prev.v !== ')'))) {
+                        if (ch === '-') tokens.push({ t: 'num', v: 0 }), tokens.push({ t: 'op', v: '-' });
+                        i++;
+                        continue;
+                    }
+                    tokens.push({ t: 'op', v: ch });
+                    i++;
+                } else {
+                    return NaN;
+                }
+            }
+            const prec = { '+': 1, '-': 1, '*': 2, '/': 2 };
+            const output = [], ops = [];
+            for (const tok of tokens) {
+                if (tok.t === 'num') output.push(tok.v);
+                else if (tok.v === '(') ops.push('(');
+                else if (tok.v === ')') {
+                    while (ops.length && ops[ops.length - 1] !== '(') output.push(ops.pop());
+                    ops.pop();
+                } else {
+                    while (ops.length && ops[ops.length - 1] !== '(' && prec[ops[ops.length - 1]] >= prec[tok.v]) {
+                        output.push(ops.pop());
+                    }
+                    ops.push(tok.v);
+                }
+            }
+            while (ops.length) output.push(ops.pop());
+            const stack = [];
+            for (const item of output) {
+                if (typeof item === 'number') stack.push(item);
+                else {
+                    const b = stack.pop(), a = stack.pop();
+                    if (a === undefined || b === undefined) return NaN;
+                    if (item === '+') stack.push(a + b);
+                    else if (item === '-') stack.push(a - b);
+                    else if (item === '*') stack.push(a * b);
+                    else if (item === '/') stack.push(b === 0 ? NaN : a / b);
+                }
+            }
+            return stack.length === 1 ? stack[0] : NaN;
+        }
+
+        function formatCalcNumber(num) {
+            if (!isFinite(num) || isNaN(num)) return 'Error';
+            const rounded = Math.round(num * 1e6) / 1e6;
+            if (Math.abs(rounded) >= 1e12) return rounded.toExponential(4);
+            return rounded.toLocaleString('en-US', { maximumFractionDigits: 6 });
+        }
+
+        function openCalculatorModal() {
+            updateCalcDisplay();
+            updateCalcConversion();
+            openModal('calculatorModal');
+        }
+
+        function calcInput(val) {
+            const ops = ['+', '-', '*', '/'];
+            if (ops.includes(val)) {
+                if (!calcExpr && val !== '-') calcExpr = String(calcLastValue || 0);
+                if (calcExpr && ops.includes(calcExpr.slice(-1))) {
+                    calcExpr = calcExpr.slice(0, -1) + val;
+                } else {
+                    calcExpr += val;
+                }
+            } else if (val === '.') {
+                const lastPart = calcExpr.split(/[+\-*/%]/).pop() || '';
+                if (lastPart.includes('.')) return;
+                calcExpr += lastPart ? '.' : '0.';
+            } else if (val === '%') {
+                if (!calcExpr || ops.includes(calcExpr.slice(-1)) || calcExpr.endsWith('%')) return;
+                calcExpr += '%';
+            } else {
+                if (calcExpr === '0') calcExpr = val === '00' ? '0' : val;
+                else calcExpr += val;
+            }
+            updateCalcDisplay();
+        }
+
+        function calcClear() {
+            calcExpr = '';
+            calcLastValue = 0;
+            const h = document.getElementById('calcHistoryLine');
+            if (h) h.textContent = '';
+            updateCalcDisplay();
+        }
+
+        function calcBackspace() {
+            calcExpr = calcExpr.slice(0, -1);
+            updateCalcDisplay();
+        }
+
+        function calcEquals() {
+            if (!calcExpr) return;
+            const res = safeEvaluateExpression(calcExpr);
+            const h = document.getElementById('calcHistoryLine');
+            const rEl = document.getElementById('calcResultDisplay');
+            if (!isFinite(res) || isNaN(res)) {
+                if (rEl) rEl.textContent = 'Error';
+                return;
+            }
+            if (h) h.textContent = calcExpr.replace(/\*/g, '×').replace(/\//g, '÷') + ' =';
+            calcLastValue = Math.round(res * 1e6) / 1e6;
+            calcExpr = String(calcLastValue);
+            updateCalcDisplay(true);
+        }
+
+        function calcApplyPercent(pct) {
+            const base = calcExpr ? safeEvaluateExpression(calcExpr) : calcLastValue;
+            if (!isFinite(base) || isNaN(base)) return;
+            const result = base * (1 + pct / 100);
+            const h = document.getElementById('calcHistoryLine');
+            const sign = pct >= 0 ? `+${pct}%` : `${pct}%`;
+            if (h) h.textContent = `${formatCalcNumber(base)} (${sign}) =`;
+            calcLastValue = Math.round(result * 1e6) / 1e6;
+            calcExpr = String(calcLastValue);
+            updateCalcDisplay(true);
+        }
+
+        function updateCalcDisplay(pop = false) {
+            const eEl = document.getElementById('calcExprDisplay');
+            const rEl = document.getElementById('calcResultDisplay');
+            if (eEl) eEl.textContent = calcExpr ? calcExpr.replace(/\*/g, '×').replace(/\//g, '÷') : '0';
+            const preview = calcExpr ? safeEvaluateExpression(calcExpr) : calcLastValue;
+            if (isFinite(preview) && !isNaN(preview)) {
+                calcLastValue = preview;
+                if (rEl) rEl.textContent = formatCalcNumber(preview);
+            }
+            if (pop && rEl) {
+                rEl.classList.remove('calc-pop');
+                void rEl.offsetWidth;
+                rEl.classList.add('calc-pop');
+            }
+            updateCalcConversion();
+        }
+
+        function setCalcBase(base) {
+            calcBase = base;
+            document.querySelectorAll('.calc-base-btn').forEach(btn => {
+                const active = btn.dataset.calcBase === base;
+                btn.className = active
+                    ? 'calc-base-btn px-2 py-0.5 rounded-md bg-brand-600 text-white'
+                    : 'calc-base-btn px-2 py-0.5 rounded-md text-brand-700 hover:bg-brand-100';
+            });
+            updateCalcConversion();
+        }
+
+        function updateCalcConversion() {
+            const grid = document.getElementById('calcConvGrid');
+            if (!grid || typeof state === 'undefined') return;
+            const bcv = Number(state.rates?.bcv) || 1;
+            const usdt = Number(state.rates?.usdt) || 1;
+            const eur = Number(state.rates?.euro) || 1;
+            const v = Number(calcLastValue) || 0;
+            let items = [];
+            if (calcBase === 'usd') {
+                items = [
+                    ['BCV', 'Bs ' + (v * bcv).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })],
+                    ['USDT', 'Bs ' + (v * usdt).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })],
+                    ['EUR', '€' + ((v * bcv) / eur).toFixed(2)]
+                ];
+            } else if (calcBase === 'bs') {
+                items = [
+                    ['USD BCV', '$' + (v / bcv).toFixed(2)],
+                    ['USDT', '$' + (v / usdt).toFixed(2)],
+                    ['EUR BCV', '€' + (v / eur).toFixed(2)]
+                ];
+            } else {
+                const bs = v * eur;
+                items = [
+                    ['Bs EUR', 'Bs ' + bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })],
+                    ['USD BCV', '$' + (bs / bcv).toFixed(2)],
+                    ['USDT', '$' + (bs / usdt).toFixed(2)]
+                ];
+            }
+            grid.innerHTML = items.map(([lbl, val]) => `
+                <div class="bg-white rounded-xl py-1.5 px-1 border border-brand-100">
+                    <span class="text-slate-400 block font-bold">${lbl}</span>
+                    <span class="font-extrabold text-slate-900 truncate block">${val}</span>
+                </div>
+            `).join('');
+        }
+
+        function calcCopyResult() {
+            const text = String(Math.round((Number(calcLastValue) || 0) * 100) / 100);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast(`Copiado: ${text}`)).catch(() => showToast('No se pudo copiar', true));
+            } else {
+                const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                showToast(`Copiado: ${text}`);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('calculatorModal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            if (e.key >= '0' && e.key <= '9') { e.preventDefault(); calcInput(e.key); }
+            else if (['+', '-', '*', '/', '.', '%'].includes(e.key)) { e.preventDefault(); calcInput(e.key); }
+            else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcEquals(); }
+            else if (e.key === 'Backspace') { e.preventDefault(); calcBackspace(); }
+            else if (e.key === 'Escape') { e.preventDefault(); closeModal('calculatorModal'); }
+            else if (e.key.toLowerCase() === 'c') { e.preventDefault(); calcClear(); }
+        });
 
         function copyReceipt(movId) {
             const m = state.movements.find(x => x.id === movId); if (!m) return;
@@ -1907,6 +3054,7 @@
             document.getElementById('setEuro').value = state.rates.euro;
             const autoEl = document.getElementById('setAutoBcv');
             if (autoEl) autoEl.checked = state.autoSyncBcv !== false;
+            renderThemePicker(getValidTheme(state.theme));
             openModal('settingsModal');
         }
 
@@ -1944,6 +3092,7 @@
                         if (typeof parsed.businessTagline !== 'string' || !parsed.businessTagline.trim()) parsed.businessTagline = getBusinessTagline();
                         if (typeof parsed.autoSyncBcv !== 'boolean') parsed.autoSyncBcv = true;
                         if (!parsed.ratesMeta || typeof parsed.ratesMeta !== 'object') parsed.ratesMeta = null;
+                        parsed.theme = getValidTheme(parsed.theme || state.theme || 'ocean');
                         ensurePersonalState(parsed);
                         state = parsed;
                         saveState(); renderAll(); closeModal('settingsModal'); showToast('Datos importados con éxito');
@@ -2007,13 +3156,24 @@
 
         function openModeHub() {
             renderModeHub();
-            document.getElementById('modeHub')?.classList.remove('hidden');
+            const hub = document.getElementById('modeHub');
+            if (!hub) return;
+            hub.classList.remove('hidden', 'anim-hub-enter');
+            void hub.offsetWidth;
+            hub.classList.add('anim-hub-enter');
         }
 
         function switchPersonalTab(tabId) {
-            document.querySelectorAll('.ptab-content').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('.ptab-content').forEach(s => {
+                s.classList.add('hidden');
+                s.classList.remove('anim-tab-enter');
+            });
             const target = document.getElementById('ptab-' + tabId);
-            if (target) target.classList.remove('hidden');
+            if (target) {
+                target.classList.remove('hidden');
+                void target.offsetWidth;
+                target.classList.add('anim-tab-enter');
+            }
             document.querySelectorAll('.p-desktop-tab-btn').forEach(btn => {
                 const active = btn.dataset.ptab === tabId;
                 btn.className = active
@@ -2564,10 +3724,10 @@
         }
     </script>
 
-    <div id="firebaseBar" class="hidden fixed bottom-20 md:bottom-4 right-3 z-30 bg-slate-900/95 backdrop-blur text-white px-3 py-2 rounded-xl text-xs shadow-lg flex items-center gap-2 max-w-[calc(100vw-1.5rem)]">
+    <div id="firebaseBar" onclick="openSettingsModal()" role="button" tabindex="0" title="Abrir Configuración y Cuenta" class="hidden fixed bottom-20 md:bottom-4 right-3 z-30 bg-slate-900/90 hover:bg-slate-900 backdrop-blur text-white px-3 py-1.5 rounded-full text-[11px] shadow-lg flex items-center gap-2 max-w-[calc(100vw-1.5rem)] cursor-pointer border border-white/10 transition active:scale-95">
         <i id="cloudIcon" class="fa-solid fa-cloud text-emerald-400 shrink-0"></i>
-        <span id="cloudStatus" class="truncate">Nube: desconectado</span>
-        <button id="cloudActionBtn" type="button" onclick="window.cloudAuth.logout()" class="bg-rose-600 hover:bg-rose-700 px-2.5 py-1 rounded-lg font-bold shrink-0 transition">Salir</button>
+        <span id="cloudStatus" class="truncate max-w-[150px] font-semibold">Nube: activa</span>
+        <span id="cloudActionBtn" class="bg-white/10 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0">Cuenta</span>
     </div>
 
     <script type="module">
@@ -2675,7 +3835,73 @@
 
         const showErr = (e) => setGateMessage(formatAuthError(e), true);
 
+        let currentAuthUser = null;
+
+        const fillAvatar = (el, user) => {
+            if (!el) return;
+            if (user?.photoURL) {
+                el.innerHTML = `<img src="${user.photoURL}" alt="Avatar" class="w-full h-full object-cover">`;
+            } else if (user) {
+                const base = (user.displayName || user.email || 'U').trim();
+                const initials = base.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+                el.textContent = initials || 'U';
+            } else {
+                el.innerHTML = `<i class="fa-solid fa-user"></i>`;
+            }
+        };
+
+        const updateSettingsAccountUI = (user) => {
+            const nameEl = document.getElementById("settingsUserName");
+            const emailEl = document.getElementById("settingsUserEmail");
+            const dotEl = document.getElementById("settingsSyncDot");
+            const hintEl = document.getElementById("settingsSessionHint");
+            const btnEl = document.getElementById("settingsAuthActionBtn");
+            const avatarEl = document.getElementById("settingsUserAvatar");
+
+            fillAvatar(avatarEl, user);
+
+            if (user) {
+                const label = user.displayName || (user.email ? user.email.split("@")[0] : "Mi cuenta");
+                if (nameEl) nameEl.textContent = label;
+                if (emailEl) emailEl.textContent = user.email || "Sesión activa en la nube";
+                if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-emerald-500 shrink-0";
+                if (hintEl) hintEl.innerHTML = `<i class="fa-solid fa-cloud text-emerald-500"></i> Sincronizado en la nube`;
+                if (btnEl) {
+                    btnEl.className = "px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 transition";
+                    btnEl.innerHTML = `<i class="fa-solid fa-right-from-bracket text-[11px]"></i><span>Cerrar sesión</span>`;
+                    btnEl.onclick = () => window.cloudAuth.openLogoutModal();
+                }
+            } else if (localMode) {
+                if (nameEl) nameEl.textContent = "Modo local";
+                if (emailEl) emailEl.textContent = "Guardado solo en este dispositivo";
+                if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-amber-400 shrink-0";
+                if (hintEl) hintEl.innerHTML = `<i class="fa-solid fa-mobile-screen-button text-amber-500"></i> Sin respaldo en la nube`;
+                if (btnEl) {
+                    btnEl.className = "px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 transition";
+                    btnEl.innerHTML = `<i class="fa-solid fa-right-to-bracket text-[11px]"></i><span>Iniciar sesión</span>`;
+                    btnEl.onclick = () => {
+                        if (typeof closeModal === "function") closeModal("settingsModal");
+                        window.cloudAuth.openGate();
+                    };
+                }
+            } else {
+                if (nameEl) nameEl.textContent = "Cuenta sin conectar";
+                if (emailEl) emailEl.textContent = "Inicia sesión para sincronizar";
+                if (dotEl) dotEl.className = "w-2 h-2 rounded-full bg-slate-400 shrink-0";
+                if (hintEl) hintEl.innerHTML = `<i class="fa-solid fa-lock text-slate-400"></i> Sesión cerrada`;
+                if (btnEl) {
+                    btnEl.className = "px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 transition";
+                    btnEl.innerHTML = `<i class="fa-solid fa-right-to-bracket text-[11px]"></i><span>Iniciar sesión</span>`;
+                    btnEl.onclick = () => {
+                        if (typeof closeModal === "function") closeModal("settingsModal");
+                        window.cloudAuth.openGate();
+                    };
+                }
+            }
+        };
+
         const updateBarUI = (user) => {
+            currentAuthUser = user || null;
             const gate = document.getElementById("authGate");
             const bar = document.getElementById("firebaseBar");
             const status = document.getElementById("cloudStatus");
@@ -2685,29 +3911,28 @@
             if (user) {
                 gate?.classList.add("hidden");
                 bar?.classList.remove("hidden");
-                const label = user.displayName || user.email || "activa";
+                const label = user.displayName || (user.email ? user.email.split("@")[0] : "activa");
                 if (status) status.textContent = "Nube: " + label;
                 if (icon) icon.className = "fa-solid fa-cloud text-emerald-400 shrink-0";
                 if (actionBtn) {
-                    actionBtn.textContent = "Salir";
-                    actionBtn.className = "bg-rose-600 hover:bg-rose-700 px-2.5 py-1 rounded-lg font-bold shrink-0 transition";
-                    actionBtn.onclick = () => window.cloudAuth.logout();
+                    actionBtn.textContent = "Cuenta";
+                    actionBtn.className = "bg-white/10 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0";
                 }
             } else if (localMode) {
                 gate?.classList.add("hidden");
                 bar?.classList.remove("hidden");
-                if (status) status.textContent = "Modo local (sin nube)";
+                if (status) status.textContent = "Modo local";
                 if (icon) icon.className = "fa-solid fa-mobile-screen-button text-amber-400 shrink-0";
                 if (actionBtn) {
                     actionBtn.textContent = "Conectar";
-                    actionBtn.className = "bg-brand-600 hover:bg-brand-700 px-2.5 py-1 rounded-lg font-bold shrink-0 transition";
-                    actionBtn.onclick = () => window.cloudAuth.openGate();
+                    actionBtn.className = "bg-brand-600 text-white px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0";
                 }
             } else {
                 gate?.classList.remove("hidden");
                 bar?.classList.add("hidden");
                 if (status) status.textContent = "Nube: desconectado";
             }
+            updateSettingsAccountUI(currentAuthUser);
         };
 
         window.cloudAuth = {
@@ -2795,7 +4020,38 @@
                 setGateMessage("Inicia sesión para sincronizar tu negocio en la nube", false);
                 updateBarUI(null);
             },
-            logout: () => signOut(auth).catch(showErr)
+            openLogoutModal: () => {
+                const u = currentAuthUser;
+                const nameEl = document.getElementById("logoutUserName");
+                const emailEl = document.getElementById("logoutUserEmail");
+                const avEl = document.getElementById("logoutUserAvatar");
+                fillAvatar(avEl, u);
+                if (nameEl) nameEl.textContent = u?.displayName || (u?.email ? u.email.split("@")[0] : "Usuario");
+                if (emailEl) emailEl.textContent = u?.email || "Sesión activa en la nube";
+                if (typeof closeModal === "function") closeModal("settingsModal");
+                if (typeof openModal === "function") openModal("logoutConfirmModal");
+                else document.getElementById("logoutConfirmModal")?.classList.remove("hidden");
+            },
+            confirmLogout: async () => {
+                const btn = document.getElementById("btnConfirmLogout");
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Saliendo…</span>`;
+                }
+                try {
+                    await signOut(auth);
+                    if (typeof closeModal === "function") closeModal("logoutConfirmModal");
+                    if (typeof showToast === "function") showToast("Sesión cerrada correctamente");
+                } catch (e) {
+                    showErr(e);
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i><span>Sí, salir</span>`;
+                    }
+                }
+            },
+            logout: () => window.cloudAuth.openLogoutModal()
         };
 
         // Procesar resultado si el usuario volvió desde signInWithRedirect (Google)
@@ -2841,6 +4097,9 @@
                     }
                     if (typeof remote.businessTagline === "string" && remote.businessTagline.trim()) {
                         state.businessTagline = remote.businessTagline.trim();
+                    }
+                    if (typeof remote.theme === "string" && typeof getValidTheme === "function") {
+                        state.theme = getValidTheme(remote.theme);
                     }
                     if (typeof remote.autoSyncBcv === "boolean") {
                         state.autoSyncBcv = remote.autoSyncBcv;
