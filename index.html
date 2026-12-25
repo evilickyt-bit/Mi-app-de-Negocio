@@ -926,6 +926,37 @@
                 </div>
             </div>
 
+            <!-- Filtro por fecha y resumen de Caja -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                        <button type="button" data-mov-period="hoy" onclick="setMovPeriod('hoy')" class="mov-period-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Hoy</button>
+                        <button type="button" data-mov-period="semana" onclick="setMovPeriod('semana')" class="mov-period-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Esta semana</button>
+                        <button type="button" data-mov-period="mes" onclick="setMovPeriod('mes')" class="mov-period-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap">Este mes</button>
+                        <button type="button" data-mov-period="todo" onclick="setMovPeriod('todo')" class="mov-period-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-brand-600 text-white whitespace-nowrap">Todo</button>
+                    </div>
+                    <span id="movPeriodBalance" class="text-[11px] font-extrabold text-slate-700">Balance: $0.00</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div class="bg-brand-50 border border-brand-100 rounded-xl px-2.5 py-2">
+                        <p class="text-[10px] font-bold text-brand-700 uppercase">Ventas</p>
+                        <p id="movSumVentas" class="text-sm font-extrabold text-slate-900 mt-0.5">$0.00</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-xl px-2.5 py-2">
+                        <p class="text-[10px] font-bold text-emerald-700 uppercase">Entradas</p>
+                        <p id="movSumEntradas" class="text-sm font-extrabold text-emerald-700 mt-0.5">$0.00</p>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-100 rounded-xl px-2.5 py-2">
+                        <p class="text-[10px] font-bold text-rose-700 uppercase">Salidas</p>
+                        <p id="movSumSalidas" class="text-sm font-extrabold text-rose-700 mt-0.5">$0.00</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+                        <p class="text-[10px] font-bold text-slate-600 uppercase">Ganancia</p>
+                        <p id="movSumGanancia" class="text-sm font-extrabold text-slate-900 mt-0.5">$0.00</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Filtro de movimientos -->
             <div class="flex gap-2 overflow-x-auto no-scrollbar">
                 <button data-mov-filter="todos" class="mov-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap">Todos</button>
@@ -1711,6 +1742,14 @@
             </div>
 
             <div class="border-t border-slate-200 pt-4 space-y-2">
+                <p class="text-xs font-bold text-slate-500 uppercase">Aplicación</p>
+                <button type="button" onclick="forceUpdateApp(this)" class="w-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-rotate"></i> Buscar nueva versión / Actualizar app
+                </button>
+                <p class="text-[10px] text-slate-400 leading-snug">Recarga la app saltando la caché del navegador. No borra tus datos ni registros.</p>
+            </div>
+
+            <div class="border-t border-slate-200 pt-4 space-y-2">
                 <p class="text-xs font-bold text-slate-500 uppercase">Respaldo JSON</p>
                 <div class="grid grid-cols-2 gap-2">
                     <button onclick="exportDataJSON()" class="bg-slate-900 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5">
@@ -2123,6 +2162,7 @@
 
         let state = loadState();
         let currentMovFilter = 'todos';
+        let currentMovPeriod = 'todo';
         let currentMode = null; // 'negocio' | 'personal'
         let currentPersonalFilter = 'todos';
 
@@ -2439,15 +2479,72 @@
             badge.classList.toggle('hidden', count === 0);
         }
 
+        function setMovPeriod(period) {
+            currentMovPeriod = period || 'todo';
+            document.querySelectorAll('.mov-period-btn').forEach(b => {
+                b.className = b.dataset.movPeriod === currentMovPeriod
+                    ? 'mov-period-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-brand-600 text-white whitespace-nowrap'
+                    : 'mov-period-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 whitespace-nowrap';
+            });
+            renderMovements();
+        }
+
+        function matchesMovPeriod(dateStr, period) {
+            if (!period || period === 'todo') return true;
+            const d = String(dateStr || '').slice(0, 10);
+            if (!d) return false;
+            const today = getTodayStr();
+            if (period === 'hoy') return d === today;
+            if (period === 'semana') return d >= addDaysStr(today, -6) && d <= today;
+            if (period === 'mes') return d.slice(0, 7) === today.slice(0, 7);
+            return true;
+        }
+
+        function updateMovPeriodSummary() {
+            const periodItems = state.movements.filter(m => matchesMovPeriod(m.date, currentMovPeriod));
+            let ventas = 0, entradas = 0, salidas = 0, ganancia = 0;
+            periodItems.forEach(m => {
+                const amt = Number(m.amount) || 0;
+                if (m.type === 'venta') { ventas += amt; ganancia += Number(m.profit) || 0; }
+                else if (m.type === 'entrada') entradas += amt;
+                else if (m.type === 'salida') salidas += amt;
+            });
+            const balance = ventas + entradas - salidas;
+            const elV = document.getElementById('movSumVentas');
+            const elE = document.getElementById('movSumEntradas');
+            const elS = document.getElementById('movSumSalidas');
+            const elG = document.getElementById('movSumGanancia');
+            const elB = document.getElementById('movPeriodBalance');
+            if (elV) elV.textContent = fmtUSD(ventas);
+            if (elE) elE.textContent = fmtUSD(entradas);
+            if (elS) elS.textContent = fmtUSD(salidas);
+            if (elG) {
+                elG.textContent = fmtUSD(ganancia);
+                elG.className = `text-sm font-extrabold mt-0.5 ${ganancia < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+            }
+            if (elB) {
+                elB.textContent = `Balance: ${balance < 0 ? '-' : ''}${fmtUSD(Math.abs(balance))}`;
+                elB.className = `text-[11px] font-extrabold ${balance < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+            }
+        }
+
         function deleteMovement(id) {
             if (!Array.isArray(state.deletedMovements)) state.deletedMovements = [];
             const idx = state.movements.findIndex(m => m.id === id);
             if (idx === -1) return;
             const [removed] = state.movements.splice(idx, 1);
+            let stockNote = '';
+            if (removed.type === 'venta' && removed.stockLinked && removed.productId && Number(removed.qty) > 0) {
+                const prod = state.products.find(x => x.id === removed.productId);
+                if (prod) {
+                    prod.stock = (Number(prod.stock) || 0) + Number(removed.qty);
+                    stockNote = ` (+${removed.qty} en stock)`;
+                }
+            }
             state.deletedMovements.push({ ...removed, deletedAt: Date.now() });
             saveState();
             renderAll();
-            showToast(`${removed.type === 'venta' ? 'Venta' : removed.type === 'entrada' ? 'Entrada' : 'Salida'} enviada a la papelera`);
+            showToast(`${removed.type === 'venta' ? 'Venta' : removed.type === 'entrada' ? 'Entrada' : 'Salida'} enviada a la papelera${stockNote}`);
         }
 
         function restoreMovement(id) {
@@ -2457,10 +2554,41 @@
             const [item] = state.deletedMovements.splice(idx, 1);
             const restored = { ...item };
             delete restored.deletedAt;
+            let stockNote = '';
+            if (restored.type === 'venta' && restored.stockLinked && restored.productId && Number(restored.qty) > 0) {
+                const prod = state.products.find(x => x.id === restored.productId);
+                if (prod) {
+                    const prev = Number(prod.stock) || 0;
+                    const q = Number(restored.qty);
+                    prod.stock = Math.max(0, prev - q);
+                    stockNote = prev < q ? ` (stock ajustado a 0)` : ` (-${q} en stock)`;
+                }
+            }
             state.movements.push(restored);
             saveState();
             renderAll();
-            showToast(`${restored.type === 'venta' ? 'Venta' : restored.type === 'entrada' ? 'Entrada' : 'Salida'} restaurada a caja`);
+            showToast(`${restored.type === 'venta' ? 'Venta' : restored.type === 'entrada' ? 'Entrada' : 'Salida'} restaurada a caja${stockNote}`);
+        }
+
+        async function forceUpdateApp(btn) {
+            try {
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i> Buscando nueva versión...';
+                }
+                saveState();
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map(k => caches.delete(k)));
+                }
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map(r => r.update().catch(() => {})));
+                }
+            } catch (_) {}
+            const url = new URL(window.location.href);
+            url.searchParams.set('v', String(Date.now()));
+            window.location.replace(url.toString());
         }
 
         function deleteMovementPermanent(id) {
@@ -2485,6 +2613,7 @@
             const list = document.getElementById('movementsList');
             if (!Array.isArray(state.deletedMovements)) state.deletedMovements = [];
             updateMovTrashBadge();
+            updateMovPeriodSummary();
 
             if (currentMovFilter === 'papelera') {
                 if (state.deletedMovements.length === 0) {
@@ -2508,6 +2637,7 @@
                                     <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${badgeClass}">${m.type}</span>
                                     <span class="text-[11px] text-slate-400 font-medium">${formatDateES(m.date)}</span>
                                     <span class="text-[10px] font-bold bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-md">Eliminado</span>
+                                    ${m.stockLinked && m.qty ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md">+${m.qty} stock</span>` : ''}
                                 </div>
                                 <p class="text-sm font-bold text-slate-600 line-through mt-1 truncate">${escapeHTML(m.concept)}</p>
                             </div>
@@ -2526,9 +2656,9 @@
                 return;
             }
 
-            const filtered = state.movements.filter(m => currentMovFilter === 'todos' || m.type === currentMovFilter);
+            const filtered = state.movements.filter(m => (currentMovFilter === 'todos' || m.type === currentMovFilter) && matchesMovPeriod(m.date, currentMovPeriod));
             if (filtered.length === 0) {
-                list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">No hay movimientos registrados.</div>`;
+                list.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">No hay movimientos para este filtro o período.</div>`;
                 return;
             }
             list.innerHTML = filtered.slice().reverse().map(m => {
@@ -3987,7 +4117,10 @@
                         listPrice,
                         discount,
                         rateType,
-                        rateValue
+                        rateValue,
+                        productId: p.id,
+                        qty,
+                        stockLinked: true
                     });
                     showToast(`Venta registrada: ${fmtUSD(total)} / ${fmtBs(total, rateType, rateValue)}`);
                 } else {
