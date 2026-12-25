@@ -1407,12 +1407,27 @@
                         <input type="number" id="saleQty" min="1" value="1" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
                     <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-slate-600">Precio unit. ($)</label>
+                            <button type="button" id="btnResetSalePrice" onclick="resetSaleUnitPrice()" class="hidden text-[10px] font-bold text-brand-600 hover:underline">Usar lista</button>
+                        </div>
+                        <input type="number" id="saleUnitPrice" step="0.01" min="0.01" required placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+                <div id="salePriceHint" class="hidden -mt-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-xl border flex items-center justify-between gap-2"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Tasa aplicada</label>
                         <select id="saleRateType" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
                             <option value="bcv">Dólar BCV</option>
                             <option value="usdt">Binance USDT</option>
                             <option value="euro">Euro BCV</option>
+                            <option value="custom">Tasa personalizada (manual)</option>
                         </select>
+                    </div>
+                    <div id="saleCustomRateWrap" class="hidden">
+                        <label class="block text-xs font-bold text-brand-700 mb-1">Tasa manual (Bs/$)</label>
+                        <input type="number" id="saleCustomRate" step="0.01" min="0.01" placeholder="Ej: 1200" class="w-full border border-brand-300 bg-brand-50/60 rounded-xl px-3 py-2 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
                     </div>
                 </div>
                 <div>
@@ -1454,12 +1469,16 @@
 
                 <!-- Vista previa de la venta -->
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
-                    <div class="flex justify-between">
+                    <div class="flex justify-between gap-2">
                         <span class="text-slate-500">Total a cobrar:</span>
-                        <span id="salePreviewTotal" class="font-extrabold text-slate-900">$0.00 / Bs 0,00</span>
+                        <span id="salePreviewTotal" class="font-extrabold text-slate-900 text-right">$0.00 / Bs 0,00</span>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="text-emerald-700 font-semibold">Ganancia estimada:</span>
+                    <div class="flex justify-between gap-2 text-[11px]">
+                        <span class="text-slate-400">Tasa usada:</span>
+                        <span id="salePreviewRate" class="font-bold text-slate-600">BCV</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span id="salePreviewProfitLabel" class="text-emerald-700 font-semibold">Ganancia estimada:</span>
                         <span id="salePreviewProfit" class="font-bold text-emerald-700">$0.00</span>
                     </div>
                 </div>
@@ -1815,13 +1834,16 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="pickContactForPhone('debPhoneQuickInput', null, updatePhoneQuickPreview)" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-address-book text-emerald-600"></i> Contactos
+                <button type="button" onclick="openWhatsAppToPick()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="fa-brands fa-whatsapp text-sm"></i> Contactos WhatsApp
                 </button>
-                <button type="button" onclick="openWhatsAppToPick()" class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5">
-                    <i class="fa-brands fa-whatsapp"></i> Abrir WhatsApp
+                <button type="button" onclick="pickContactForPhone('debPhoneQuickInput', null, updatePhoneQuickPreview)" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-address-book text-emerald-600"></i> Agenda Tel.
                 </button>
             </div>
+            <p class="text-[10px] text-slate-400 leading-snug -mt-2 text-center">
+                <strong>Contactos WhatsApp</strong> abre directamente tu lista de contactos en WhatsApp con el recordatorio listo para enviar.
+            </p>
 
             <div class="space-y-2 pt-1">
                 <button type="button" onclick="saveDebtorPhone(true)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
@@ -2134,15 +2156,26 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn(e); }
         }
 
-        function getRateValue(type = state.activeRate) { return Number(state.rates[type]) || 1; }
-        function getRateName(type = state.activeRate) {
+        function getRateValue(type = state.activeRate, customRateValue = null) {
+            if (type === 'custom' && Number(customRateValue) > 0) return Number(customRateValue);
+            return Number(state.rates[type]) || 1;
+        }
+        function getRateName(type = state.activeRate, customRateValue = null) {
             if (type === 'usdt') return 'USDT';
             if (type === 'euro') return 'Euro BCV';
+            if (type === 'custom') {
+                return Number(customRateValue) > 0
+                    ? `Personalizada (Bs ${Number(customRateValue).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`
+                    : 'Personalizada';
+            }
             return 'BCV';
         }
         function fmtUSD(val) { return '$' + Number(val || 0).toFixed(2); }
-        function fmtBs(usdVal, rateType = state.activeRate) {
-            const bs = Number(usdVal || 0) * getRateValue(rateType);
+        function fmtBs(usdVal, rateType = state.activeRate, customRateValue = null) {
+            const rv = (customRateValue !== null && customRateValue !== undefined && Number(customRateValue) > 0)
+                ? Number(customRateValue)
+                : getRateValue(rateType, customRateValue);
+            const bs = Number(usdVal || 0) * rv;
             return 'Bs ' + bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
@@ -2407,22 +2440,26 @@
                 const badgeClass = isSale ? 'bg-brand-100 text-brand-700' : isIn ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700';
                 const sign = m.type === 'salida' ? '-' : '+';
                 const colorText = m.type === 'salida' ? 'text-rose-600' : 'text-emerald-600';
+                const useCustomRate = m.rateType === 'custom' && Number(m.rateValue) > 0;
+                const bsText = fmtBs(m.amount, m.rateType || state.activeRate, useCustomRate ? m.rateValue : null);
+                const profitNum = Number(m.profit || 0);
                 return `
-                    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
+                    <div class="anim-card-in bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${badgeClass}">${m.type}</span>
                                 <span class="text-[11px] text-slate-400 font-medium">${formatDateES(m.date)}</span>
+                                ${useCustomRate ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md">Tasa Bs ${Number(m.rateValue).toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</span>` : ''}
                             </div>
-                            <p class="text-sm font-bold text-slate-900 mt-1 truncate">${m.concept}</p>
-                            ${isSale && m.profit ? `<p class="text-[11px] font-semibold text-emerald-600">Ganancia: ${fmtUSD(m.profit)}</p>` : ''}
+                            <p class="text-sm font-bold text-slate-900 mt-1 truncate">${escapeHTML(m.concept)}</p>
+                            ${isSale && profitNum !== 0 ? `<p class="text-[11px] font-semibold ${profitNum < 0 ? 'text-rose-600' : 'text-emerald-600'}">${profitNum < 0 ? 'Pérdida' : 'Ganancia'}: ${fmtUSD(profitNum)}</p>` : ''}
                         </div>
                         <div class="text-right shrink-0 flex items-center gap-2">
                             <div>
                                 <p class="text-sm font-extrabold ${colorText}">${sign}${fmtUSD(m.amount)}</p>
-                                <p class="text-[10px] text-slate-500">${fmtBs(m.amount, m.rateType || state.activeRate)}</p>
+                                <p class="text-[10px] text-slate-500">${bsText}</p>
                             </div>
-                            ${isSale ? `<button onclick="copyReceipt('${m.id}')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 flex items-center justify-center"><i class="fa-brands fa-whatsapp"></i></button>` : ''}
+                            ${isSale ? `<button type="button" onclick="copyReceipt('${m.id}')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 flex items-center justify-center" title="Copiar comprobante para WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>` : ''}
                         </div>
                     </div>
                 `;
@@ -2464,7 +2501,7 @@
                             <div class="text-right shrink-0">
                                 <p class="text-[10px] font-bold text-slate-400 uppercase">Pendiente</p>
                                 <p class="text-lg font-extrabold ${allPaid ? 'text-emerald-600' : 'text-amber-600'}">${fmtUSD(pendingTotal)}</p>
-                                <p class="text-[11px] text-slate-500">${fmtBs(pendingTotal, d.rateType || state.activeRate)}</p>
+                                <p class="text-[11px] text-slate-500">${fmtBs(pendingTotal, d.rateType || state.activeRate, d.rateType === 'custom' ? d.rateValue : null)}</p>
                             </div>
                         </div>
                         <div class="mt-3 space-y-2">
@@ -2479,7 +2516,7 @@
                                         <div class="flex items-center justify-between sm:justify-start gap-3">
                                             <div>
                                                 <p class="text-xs font-extrabold text-slate-900">Cuota #${inst.num} · ${fmtUSD(inst.amount)}</p>
-                                                <p class="text-[11px] text-slate-500">Cobrar el <strong>${formatDateES(inst.dueDate)}</strong> · ${fmtBs(inst.amount, d.rateType || state.activeRate)}</p>
+                                                <p class="text-[11px] text-slate-500">Cobrar el <strong>${formatDateES(inst.dueDate)}</strong> · ${fmtBs(inst.amount, d.rateType || state.activeRate, d.rateType === 'custom' ? d.rateValue : null)}</p>
                                             </div>
                                             ${statusBadge}
                                         </div>
@@ -2528,23 +2565,95 @@
             const sel = document.getElementById('saleProductId');
             sel.innerHTML = state.products.map(p => `<option value="${p.id}">${p.name} (Stock: ${p.stock} | $${p.price.toFixed(2)})</option>`).join('');
             if (preselectProductId) sel.value = preselectProductId;
+            const selectedProd = state.products.find(x => x.id === sel.value);
             document.getElementById('saleQty').value = 1;
+            const unitInput = document.getElementById('saleUnitPrice');
+            if (unitInput) unitInput.value = selectedProd ? Number(selectedProd.price).toFixed(2) : '';
             document.getElementById('saleRateType').value = state.activeRate;
+            const customRateEl = document.getElementById('saleCustomRate');
+            if (customRateEl) customRateEl.value = getRateValue(state.activeRate).toFixed(2);
+            document.getElementById('saleCustomRateWrap')?.classList.add('hidden');
             document.getElementById('salePaymentType').value = 'contado';
             document.getElementById('saleCreditFields').classList.add('hidden');
             updateSalePreview();
             openModal('saleModal');
         }
 
+        function resetSaleUnitPrice() {
+            const p = state.products.find(x => x.id === document.getElementById('saleProductId').value);
+            if (!p) return;
+            const unitInput = document.getElementById('saleUnitPrice');
+            if (unitInput) unitInput.value = Number(p.price).toFixed(2);
+            updateSalePreview();
+        }
+
+        function getSelectedSaleRateValue(rateType) {
+            if (rateType === 'custom') {
+                const raw = parseFloat(document.getElementById('saleCustomRate')?.value);
+                return (!isNaN(raw) && raw > 0) ? raw : 0;
+            }
+            return getRateValue(rateType);
+        }
+
         function updateSalePreview() {
             const p = state.products.find(x => x.id === document.getElementById('saleProductId').value);
             const qty = Math.max(1, parseInt(document.getElementById('saleQty').value) || 1);
             const rateType = document.getElementById('saleRateType').value;
+            const customWrap = document.getElementById('saleCustomRateWrap');
+            if (customWrap) customWrap.classList.toggle('hidden', rateType !== 'custom');
             if (!p) return;
-            const total = p.price * qty;
-            const profit = (p.price - p.cost) * qty;
-            document.getElementById('salePreviewTotal').textContent = `${fmtUSD(total)} / ${fmtBs(total, rateType)}`;
-            document.getElementById('salePreviewProfit').textContent = fmtUSD(profit);
+
+            const unitInput = document.getElementById('saleUnitPrice');
+            const parsedUnit = parseFloat(unitInput?.value);
+            const unitPrice = (!isNaN(parsedUnit) && parsedUnit > 0) ? parsedUnit : p.price;
+            const listPrice = Number(p.price) || 0;
+            const diff = unitPrice - listPrice;
+
+            const hintEl = document.getElementById('salePriceHint');
+            const resetBtn = document.getElementById('btnResetSalePrice');
+            if (Math.abs(diff) > 0.005) {
+                resetBtn?.classList.remove('hidden');
+                if (hintEl) {
+                    hintEl.classList.remove('hidden');
+                    const totalDiff = diff * qty;
+                    const pct = listPrice > 0 ? Math.abs((diff / listPrice) * 100).toFixed(0) : '0';
+                    if (diff < 0) {
+                        hintEl.className = '-mt-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-xl border flex items-center justify-between gap-2 bg-amber-50 border-amber-200 text-amber-800';
+                        hintEl.innerHTML = `<span><i class="fa-solid fa-tag mr-1"></i>Precio menor al de lista (${fmtUSD(listPrice)})</span><span class="font-extrabold shrink-0">-${fmtUSD(Math.abs(totalDiff))} (-${pct}%)</span>`;
+                    } else {
+                        hintEl.className = '-mt-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-xl border flex items-center justify-between gap-2 bg-sky-50 border-sky-200 text-sky-800';
+                        hintEl.innerHTML = `<span><i class="fa-solid fa-arrow-trend-up mr-1"></i>Precio mayor al de lista (${fmtUSD(listPrice)})</span><span class="font-extrabold shrink-0">+${fmtUSD(totalDiff)} (+${pct}%)</span>`;
+                    }
+                }
+            } else {
+                resetBtn?.classList.add('hidden');
+                hintEl?.classList.add('hidden');
+            }
+
+            const rateVal = getSelectedSaleRateValue(rateType);
+            const total = unitPrice * qty;
+            const profit = (unitPrice - p.cost) * qty;
+            document.getElementById('salePreviewTotal').textContent = rateVal > 0
+                ? `${fmtUSD(total)} / ${fmtBs(total, rateType, rateVal)}`
+                : `${fmtUSD(total)} / Ingresa tasa`;
+
+            const rateEl = document.getElementById('salePreviewRate');
+            if (rateEl) {
+                rateEl.textContent = rateVal > 0
+                    ? `${rateType === 'custom' ? 'Personalizada' : getRateName(rateType)} · Bs ${rateVal.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                    : 'Falta definir tasa';
+            }
+
+            const profitEl = document.getElementById('salePreviewProfit');
+            const profitLbl = document.getElementById('salePreviewProfitLabel');
+            if (profitEl) {
+                profitEl.textContent = fmtUSD(profit);
+                profitEl.className = profit < 0 ? 'font-bold text-rose-600' : 'font-bold text-emerald-700';
+            }
+            if (profitLbl) {
+                profitLbl.textContent = profit < 0 ? 'Pérdida estimada (bajo costo):' : 'Ganancia estimada:';
+                profitLbl.className = profit < 0 ? 'text-rose-600 font-semibold' : 'text-emerald-700 font-semibold';
+            }
         }
 
         function openMovementModal(type) {
@@ -2577,7 +2686,9 @@
             const inst = d.installments.find(i => i.id === instId);
             if (!inst || inst.paid) return;
             inst.paid = true;
-            state.movements.push({ id: 'm_' + Date.now(), type: 'entrada', date: getTodayStr(), concept: `Abono Cuota #${inst.num} - ${d.name}`, category: 'Cobro Cuota', amount: inst.amount, profit: 0, rateType: d.rateType || state.activeRate, rateValue: getRateValue(d.rateType || state.activeRate) });
+            const rt = d.rateType || state.activeRate;
+            const rv = (rt === 'custom' && Number(d.rateValue) > 0) ? Number(d.rateValue) : getRateValue(rt);
+            state.movements.push({ id: 'm_' + Date.now(), type: 'entrada', date: getTodayStr(), concept: `Abono Cuota #${inst.num} - ${d.name}`, category: 'Cobro Cuota', amount: inst.amount, profit: 0, rateType: rt, rateValue: rv });
             saveState(); renderAll(); showToast(`Cuota #${inst.num} cobrada y sumada a caja`);
         }
 
@@ -2594,6 +2705,58 @@
                 digits = '58' + digits;
             }
             return digits;
+        }
+
+        function buildDebtorReminderMsg(debtor, inst) {
+            if (!debtor || !inst) {
+                return `Hola, te saluda ${getBusinessName()}.`;
+            }
+            const rt = debtor.rateType || state.activeRate;
+            const customRv = rt === 'custom' && Number(debtor.rateValue) > 0 ? Number(debtor.rateValue) : null;
+            const biz = getBusinessName();
+            return `Hola *${debtor.name}*, te saluda *${biz}* y te recuerda amablemente tu cuota *#${inst.num}* por *${debtor.concept}*:\n\n💵 Monto: *${fmtUSD(inst.amount)}*\n💰 Equivalente: *${fmtBs(inst.amount, rt, customRv)}* (Tasa ${getRateName(rt, customRv)})\n📅 Fecha de cobro: *${formatDateES(inst.dueDate)}*\n\n¡Muchas gracias!`;
+        }
+
+        function launchWhatsApp({ phone = '', text = '' } = {}) {
+            const cleanPhone = normalizeWhatsAppPhone(phone);
+            const encodedText = encodeURIComponent(text || 'Hola');
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+            // api.whatsapp.com/send abre directamente el selector de contactos ("Enviar a...")
+            // cuando no se indica teléfono, y es más estable que wa.me/ en WebViews móviles.
+            const webUrl = cleanPhone
+                ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodedText}`
+                : `https://api.whatsapp.com/send?text=${encodedText}`;
+
+            if (isMobile) {
+                const appUrl = cleanPhone
+                    ? `whatsapp://send?phone=${cleanPhone}&text=${encodedText}`
+                    : `whatsapp://send?text=${encodedText}`;
+                // Intentar abrir la app nativa de WhatsApp directamente en Contactos/Chat
+                const a = document.createElement('a');
+                a.href = appUrl;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                // Respaldo web si el navegador no procesa el esquema whatsapp://
+                setTimeout(() => {
+                    if (document.visibilityState === 'visible') {
+                        window.location.href = webUrl;
+                    }
+                }, 900);
+                return;
+            }
+
+            // Escritorio: abrir con etiqueta <a> real para evitar bloqueo de popups
+            const link = document.createElement('a');
+            link.href = webUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         }
 
         function openDebtorPhoneModal(debtorId, instId = '') {
@@ -2633,7 +2796,7 @@
         async function pickContactForPhone(phoneInputId, nameInputId = null, onAfter = null) {
             const supported = ('contacts' in navigator && 'select' in navigator.contacts);
             if (!supported) {
-                showToast('Copia el número desde WhatsApp y pulsa Pegar', true);
+                showToast('Agenda no disponible aquí. Usa "Contactos WhatsApp" o pega el número.', true);
                 document.getElementById(phoneInputId)?.focus();
                 return;
             }
@@ -2661,11 +2824,16 @@
         function testDebtorWhatsAppChat() {
             const norm = normalizeWhatsAppPhone(document.getElementById('debPhoneQuickInput')?.value || '');
             if (!norm) { showToast('Escribe primero un número válido', true); return; }
-            window.open(`https://wa.me/${norm}`, '_blank');
+            launchWhatsApp({ phone: norm, text: `Hola, te saluda ${getBusinessName()}.` });
         }
 
         function openWhatsAppToPick() {
-            window.open('https://wa.me/', '_blank');
+            const debtorId = document.getElementById('debPhoneTargetId')?.value;
+            const instId = document.getElementById('debPhoneTargetInstId')?.value;
+            const d = state.debtors.find(x => x.id === debtorId);
+            const inst = d ? (d.installments.find(i => i.id === instId) || d.installments.find(i => !i.paid)) : null;
+            const msg = buildDebtorReminderMsg(d, inst);
+            launchWhatsApp({ phone: '', text: msg });
         }
 
         function saveDebtorPhone(sendReminderAfter = false) {
@@ -2685,18 +2853,15 @@
             showToast(`WhatsApp guardado: +${norm}`);
             if (sendReminderAfter) {
                 const targetInstId = instId || d.installments.find(i => !i.paid)?.id;
-                if (targetInstId) setTimeout(() => sendWhatsAppReminder(d.id, targetInstId), 180);
+                if (targetInstId) sendWhatsAppReminder(d.id, targetInstId);
             }
         }
 
         function sendWhatsAppReminder(debtorId, instId) {
             const d = state.debtors.find(x => x.id === debtorId); if (!d) return;
             const inst = d.installments.find(i => i.id === instId); if (!inst) return;
-            const rt = d.rateType || state.activeRate;
-            const biz = getBusinessName();
-            const msg = `Hola *${d.name}*, te saluda *${biz}* y te recuerda amablemente tu cuota *#${inst.num}* por *${d.concept}*:\n\n💵 Monto: *${fmtUSD(inst.amount)}*\n💰 Equivalente: *${fmtBs(inst.amount, rt)}* (Tasa ${getRateName(rt)})\n📅 Fecha de cobro: *${formatDateES(inst.dueDate)}*\n\n¡Muchas gracias!`;
-            const phone = normalizeWhatsAppPhone(d.phone);
-            window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+            const msg = buildDebtorReminderMsg(d, inst);
+            launchWhatsApp({ phone: d.phone || '', text: msg });
         }
 
         /* ================= CALCULADORA INTEGRADA ================= */
@@ -2933,7 +3098,10 @@
         function copyReceipt(movId) {
             const m = state.movements.find(x => x.id === movId); if (!m) return;
             const biz = getBusinessName();
-            const text = `🧾 *COMPROBANTE DE VENTA*\n*${biz}*\n\n• Detalle: ${m.concept}\n• Fecha: ${formatDateES(m.date)}\n• Total USD: *${fmtUSD(m.amount)}*\n• Total Bs: *${fmtBs(m.amount, m.rateType || state.activeRate)}*\n\n¡Gracias por su compra!`;
+            const rt = m.rateType || state.activeRate;
+            const customRv = rt === 'custom' && Number(m.rateValue) > 0 ? Number(m.rateValue) : null;
+            const rateLine = `\n• Tasa: ${getRateName(rt, customRv)}`;
+            const text = `🧾 *COMPROBANTE DE VENTA*\n*${biz}*\n\n• Detalle: ${m.concept}\n• Fecha: ${formatDateES(m.date)}\n• Total USD: *${fmtUSD(m.amount)}*\n• Total Bs: *${fmtBs(m.amount, rt, customRv)}*${rateLine}\n\n¡Gracias por su compra!`;
             const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
             showToast('Comprobante copiado para WhatsApp');
         }
@@ -3666,7 +3834,18 @@
                 saveState(); closeModal('productModal'); renderAll();
             });
 
-            ['saleProductId', 'saleQty', 'saleRateType'].forEach(id => { document.getElementById(id).addEventListener('change', updateSalePreview); document.getElementById(id).addEventListener('input', updateSalePreview); });
+            document.getElementById('saleProductId').addEventListener('change', () => {
+                const p = state.products.find(x => x.id === document.getElementById('saleProductId').value);
+                const unitInput = document.getElementById('saleUnitPrice');
+                if (p && unitInput) unitInput.value = Number(p.price).toFixed(2);
+                updateSalePreview();
+            });
+            ['saleQty', 'saleUnitPrice', 'saleRateType', 'saleCustomRate'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('change', updateSalePreview);
+                el.addEventListener('input', updateSalePreview);
+            });
             document.getElementById('salePaymentType').addEventListener('change', (e) => document.getElementById('saleCreditFields').classList.toggle('hidden', e.target.value !== 'credito'));
 
             document.getElementById('saleForm').addEventListener('submit', (e) => {
@@ -3674,18 +3853,82 @@
                 const p = state.products.find(x => x.id === document.getElementById('saleProductId').value); if (!p) return;
                 const qty = Math.max(1, parseInt(document.getElementById('saleQty').value) || 1);
                 if (p.stock < qty) { showToast('Stock insuficiente', true); return; }
-                const rateType = document.getElementById('saleRateType').value, payType = document.getElementById('salePaymentType').value;
-                const total = p.price * qty, profit = (p.price - p.cost) * qty;
+
+                const unitRaw = parseFloat(document.getElementById('saleUnitPrice')?.value);
+                const unitPrice = (!isNaN(unitRaw) && unitRaw > 0) ? unitRaw : Number(p.price);
+                if (unitPrice <= 0) { showToast('Ingresa un precio de venta válido', true); return; }
+
+                const rateType = document.getElementById('saleRateType').value;
+                const rateValue = getSelectedSaleRateValue(rateType);
+                if (rateValue <= 0) {
+                    showToast('Ingresa una tasa personalizada válida (Bs/$)', true);
+                    document.getElementById('saleCustomRate')?.focus();
+                    return;
+                }
+
+                const payType = document.getElementById('salePaymentType').value;
+                const listPrice = Number(p.price) || 0;
+                const total = Number((unitPrice * qty).toFixed(2));
+                const profit = Number(((unitPrice - p.cost) * qty).toFixed(2));
+                const discount = Math.max(0, Number(((listPrice - unitPrice) * qty).toFixed(2)));
+                const priceTag = Math.abs(unitPrice - listPrice) > 0.005
+                    ? ` (P. venta $${unitPrice.toFixed(2)} vs $${listPrice.toFixed(2)})`
+                    : '';
+
                 p.stock -= qty;
                 if (payType === 'contado') {
-                    state.movements.push({ id: 'm_' + Date.now(), type: 'venta', date: getTodayStr(), concept: `${qty}x ${p.name}`, category: 'Venta', amount: total, profit, rateType, rateValue: getRateValue(rateType) });
-                    showToast('Venta registrada y stock descontado');
+                    state.movements.push({
+                        id: 'm_' + Date.now(),
+                        type: 'venta',
+                        date: getTodayStr(),
+                        concept: `${qty}x ${p.name}${priceTag}`,
+                        category: 'Venta',
+                        amount: total,
+                        profit,
+                        unitPrice,
+                        listPrice,
+                        discount,
+                        rateType,
+                        rateValue
+                    });
+                    showToast(`Venta registrada: ${fmtUSD(total)} / ${fmtBs(total, rateType, rateValue)}`);
                 } else {
-                    const clientName = document.getElementById('saleClientName').value.trim() || 'Cliente', clientPhone = document.getElementById('saleClientPhone').value.trim();
-                    const initial = Math.min(total, parseFloat(document.getElementById('saleInitialPay').value) || 0), count = Math.max(1, parseInt(document.getElementById('saleInstallments').value) || 1), freq = document.getElementById('saleFreq').value;
+                    const clientName = document.getElementById('saleClientName').value.trim() || 'Cliente';
+                    const clientPhone = normalizeWhatsAppPhone(document.getElementById('saleClientPhone').value.trim());
+                    const initial = Math.min(total, parseFloat(document.getElementById('saleInitialPay').value) || 0);
+                    const count = Math.max(1, parseInt(document.getElementById('saleInstallments').value) || 1);
+                    const freq = document.getElementById('saleFreq').value;
                     const remaining = Math.max(0, total - initial);
-                    if (initial > 0) state.movements.push({ id: 'm_' + Date.now(), type: 'venta', date: getTodayStr(), concept: `Inicial ${qty}x ${p.name} (${clientName})`, category: 'Venta', amount: initial, profit: profit * (initial / total), rateType, rateValue: getRateValue(rateType) });
-                    state.debtors.push({ id: 'd_' + Date.now(), name: clientName, phone: clientPhone, concept: `${qty}x ${p.name}`, total, initial, rateType, installments: buildInstallments(remaining, count, freq, addDaysStr(getTodayStr(), freq === 'semanal' ? 7 : freq === 'quincenal' ? 15 : 30)) });
+                    if (initial > 0) {
+                        state.movements.push({
+                            id: 'm_' + Date.now(),
+                            type: 'venta',
+                            date: getTodayStr(),
+                            concept: `Inicial ${qty}x ${p.name}${priceTag} (${clientName})`,
+                            category: 'Venta',
+                            amount: initial,
+                            profit: total > 0 ? Number((profit * (initial / total)).toFixed(2)) : 0,
+                            unitPrice,
+                            listPrice,
+                            discount,
+                            rateType,
+                            rateValue
+                        });
+                    }
+                    state.debtors.push({
+                        id: 'd_' + Date.now(),
+                        name: clientName,
+                        phone: clientPhone,
+                        concept: `${qty}x ${p.name}${priceTag}`,
+                        total,
+                        initial,
+                        unitPrice,
+                        listPrice,
+                        discount,
+                        rateType,
+                        rateValue,
+                        installments: buildInstallments(remaining, count, freq, addDaysStr(getTodayStr(), freq === 'semanal' ? 7 : freq === 'quincenal' ? 15 : 30))
+                    });
                     showToast('Venta a crédito registrada con cuotas');
                 }
                 saveState(); closeModal('saleModal'); renderAll();
