@@ -46,32 +46,54 @@
 <body class="bg-slate-100 text-slate-800 font-sans min-h-screen pb-24 md:pb-12">
 
     <!-- ================= PANTALLA PREVIA DE INICIO DE SESIÓN ================= -->
-    <div id="authGate" class="fixed inset-0 z-50 bg-slate-950 text-white flex items-center justify-center p-4">
+    <div id="authGate" class="fixed inset-0 z-50 bg-slate-950 text-white flex items-center justify-center p-4 overflow-y-auto">
         <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
             <div class="text-center space-y-1">
-                <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-600 flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-lock"></i>
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-600 flex items-center justify-center text-xl shadow-lg shadow-brand-600/30">
+                    <i class="fa-solid fa-chart-line"></i>
                 </div>
-                <h2 class="text-lg font-extrabold">Gestión Financiera Pro</h2>
-                <p id="gateStatus" class="text-xs text-slate-400">Inicia sesión para sincronizar tu nube</p>
+                <h2 id="authBusinessTitle" class="text-lg font-extrabold leading-tight">Gestión Financiera Pro</h2>
+                <p id="gateStatus" class="text-xs text-slate-400">Inicia sesión para sincronizar tu negocio en la nube</p>
             </div>
 
-            <div class="space-y-2.5">
-                <input id="authEmail" type="email" placeholder="Correo electrónico" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <input id="authPass" type="password" placeholder="Contraseña (mín. 6 caracteres)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button type="button" onclick="window.cloudAuth.login()" class="bg-brand-600 hover:bg-brand-700 font-bold text-xs py-2.5 rounded-xl">Entrar</button>
-                    <button type="button" onclick="window.cloudAuth.register()" class="bg-slate-700 hover:bg-slate-600 font-bold text-xs py-2.5 rounded-xl">Crear cuenta</button>
-                </div>
+            <!-- Aviso de error o estado detallado -->
+            <div id="gateError" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2.5 text-[11px] leading-relaxed text-rose-200"></div>
+
+            <!-- Aviso si se abre en WebView integrado -->
+            <div id="webViewHint" class="hidden rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2.5 text-[11px] leading-relaxed text-amber-200">
+                <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                Estás dentro de un navegador integrado (WebView). Google bloquea el acceso allí; abre la app en <strong>Chrome</strong> o actualiza <code>assetlinks.json</code> para usar el inicio con Google.
             </div>
 
-            <div class="relative py-1 text-center">
-                <span class="text-[11px] text-slate-500 bg-slate-900 px-2">o</span>
-            </div>
-
-            <button type="button" onclick="window.cloudAuth.google()" class="w-full bg-white text-slate-900 hover:bg-slate-100 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-2">
-                <i class="fa-brands fa-google text-rose-600"></i> Continuar con Google
+            <!-- Botón principal de Google -->
+            <button id="btnGoogle" type="button" onclick="window.cloudAuth.google()" class="w-full bg-white text-slate-900 hover:bg-slate-100 disabled:opacity-60 font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-2 transition shadow-sm">
+                <i class="fa-brands fa-google text-rose-600 text-sm"></i>
+                <span>Continuar con Google</span>
             </button>
+
+            <div class="relative py-1 flex items-center">
+                <div class="flex-grow border-t border-slate-800"></div>
+                <span class="text-[11px] text-slate-500 px-3">o con correo y contraseña</span>
+                <div class="flex-grow border-t border-slate-800"></div>
+            </div>
+
+            <form class="space-y-2.5" onsubmit="event.preventDefault(); window.cloudAuth.login();">
+                <input id="authEmail" type="email" value="Evilickyt@gmail.com" autocomplete="email" placeholder="Correo electrónico" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <input id="authPass" type="password" autocomplete="current-password" placeholder="Contraseña (mín. 6 caracteres)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button id="btnLogin" type="submit" class="bg-brand-600 hover:bg-brand-700 disabled:opacity-60 font-bold text-xs py-2.5 rounded-xl transition">Entrar</button>
+                    <button id="btnRegister" type="button" onclick="window.cloudAuth.register()" class="bg-slate-700 hover:bg-slate-600 disabled:opacity-60 font-bold text-xs py-2.5 rounded-xl transition">Crear cuenta</button>
+                </div>
+            </form>
+
+            <div class="flex items-center justify-between gap-2 pt-1 text-[11px]">
+                <button type="button" onclick="window.cloudAuth.resetPassword()" class="text-slate-400 hover:text-brand-400 underline underline-offset-2 transition">
+                    ¿Olvidaste tu contraseña?
+                </button>
+                <button type="button" onclick="window.cloudAuth.useLocal()" class="text-slate-400 hover:text-white transition flex items-center gap-1">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Modo local
+                </button>
+            </div>
         </div>
     </div>
 
@@ -80,20 +102,25 @@
         <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
                 
-                <!-- Marca y Logo -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white flex items-center justify-center shadow-sm">
-                            <i class="fa-solid fa-chart-line text-base"></i>
+                <!-- Marca, Nombre del Negocio y Logo -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white flex items-center justify-center shadow-sm shrink-0">
+                            <i class="fa-solid fa-store text-sm"></i>
                         </div>
-                        <div>
-                            <h1 class="text-base font-extrabold text-slate-900 leading-tight">Gestión Financiera Pro</h1>
-                            <p class="text-[11px] text-slate-500 font-medium">Inventario, Caja y Cobros</p>
+                        <div class="min-w-0">
+                            <button type="button" onclick="openBusinessNameModal()" class="group flex items-center gap-1.5 text-left max-w-full" title="Editar nombre del negocio">
+                                <h1 id="headerBusinessName" class="text-base font-extrabold text-slate-900 leading-tight truncate group-hover:text-brand-700 transition">Gestión Financiera Pro</h1>
+                                <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-slate-100 text-slate-500 group-hover:bg-brand-100 group-hover:text-brand-700 shrink-0 transition" aria-hidden="true">
+                                    <i class="fa-solid fa-pen text-[10px]"></i>
+                                </span>
+                            </button>
+                            <p id="headerBusinessSubtitle" class="text-[11px] text-slate-500 font-medium truncate">Inventario, Caja y Cobros</p>
                         </div>
                     </div>
 
                     <!-- Botón Ajustes / Respaldo en móvil -->
-                    <button onclick="openSettingsModal()" class="md:hidden w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center" title="Ajustes y Respaldo">
+                    <button onclick="openSettingsModal()" class="md:hidden w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0" title="Ajustes y Respaldo">
                         <i class="fa-solid fa-gear"></i>
                     </button>
                 </div>
@@ -611,15 +638,28 @@
         </div>
     </div>
 
-    <!-- Modal: Ajustes, Tasas y Respaldo JSON -->
+    <!-- Modal: Ajustes, Negocio, Tasas y Respaldo JSON -->
     <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-xl">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 shadow-xl max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-base font-extrabold text-slate-900">Tasas y Respaldo de Datos</h3>
+                <h3 class="text-base font-extrabold text-slate-900">Negocio, Tasas y Respaldo</h3>
                 <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             
             <div class="space-y-3 mb-5">
+                <div class="bg-brand-50/60 border border-brand-100 rounded-xl p-3 space-y-2.5">
+                    <p class="text-[11px] font-bold text-brand-700 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-store"></i> Datos del Negocio
+                    </p>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nombre del negocio (parte superior)</label>
+                        <input type="text" id="setBusinessName" maxlength="60" placeholder="Ej: Inversiones El Sol" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Subtítulo / lema (opcional)</label>
+                        <input type="text" id="setBusinessTagline" maxlength="60" placeholder="Ej: Ropa, Calzado y Perfumería" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Dólar BCV Oficial (Bs/$)</label>
                     <input type="number" id="setBcv" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold">
@@ -632,7 +672,7 @@
                     <label class="block text-xs font-bold text-slate-600 mb-1">Euro BCV Oficial (Bs/€)</label>
                     <input type="number" id="setEuro" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold">
                 </div>
-                <button onclick="saveSettingsRates()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl text-sm">Actualizar Tasas</button>
+                <button onclick="saveSettingsRates()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Ajustes</button>
             </div>
 
             <div class="border-t border-slate-200 pt-4 space-y-2">
@@ -650,6 +690,32 @@
                     Reiniciar datos de ejemplo
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal rápido: Editar Nombre del Negocio -->
+    <div id="businessNameModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-store text-brand-600"></i> Nombre del Negocio
+                </h3>
+                <button onclick="closeModal('businessNameModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="businessNameForm" class="space-y-3" onsubmit="event.preventDefault(); saveBusinessNameModal();">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Nombre visible en la parte superior</label>
+                    <input type="text" id="quickBusinessName" maxlength="60" placeholder="Ej: Mi Tienda Express" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Subtítulo / lema (opcional)</label>
+                    <input type="text" id="quickBusinessTagline" maxlength="60" placeholder="Ej: Inventario, Caja y Cobros" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="closeModal('businessNameModal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+                    <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl text-xs">Guardar</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -685,9 +751,14 @@
             return `${d}/${m}/${y}`;
         }
 
+        const DEFAULT_BUSINESS_NAME = 'Gestión Financiera Pro';
+        const DEFAULT_BUSINESS_TAGLINE = 'Inventario, Caja y Cobros';
+
         function getDefaultData() {
             const today = getTodayStr();
             return {
+                businessName: DEFAULT_BUSINESS_NAME,
+                businessTagline: DEFAULT_BUSINESS_TAGLINE,
                 activeRate: 'bcv',
                 rates: { bcv: 51.50, usdt: 58.20, euro: 54.10 },
                 products: [
@@ -716,10 +787,26 @@
         let state = loadState();
         let currentMovFilter = 'todos';
 
+        function getBusinessName() {
+            const name = (state && typeof state.businessName === 'string') ? state.businessName.trim() : '';
+            return name || DEFAULT_BUSINESS_NAME;
+        }
+        function getBusinessTagline() {
+            const tag = (state && typeof state.businessTagline === 'string') ? state.businessTagline.trim() : '';
+            return tag || DEFAULT_BUSINESS_TAGLINE;
+        }
+
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) return JSON.parse(raw);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        if (typeof parsed.businessName !== 'string' || !parsed.businessName.trim()) parsed.businessName = DEFAULT_BUSINESS_NAME;
+                        if (typeof parsed.businessTagline !== 'string' || !parsed.businessTagline.trim()) parsed.businessTagline = DEFAULT_BUSINESS_TAGLINE;
+                        return parsed;
+                    }
+                }
             } catch (e) { console.warn(e); }
             return getDefaultData();
         }
@@ -776,7 +863,20 @@
         function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
+        function renderBusinessHeader() {
+            const name = getBusinessName();
+            const tagline = getBusinessTagline();
+            const h = document.getElementById('headerBusinessName');
+            const sub = document.getElementById('headerBusinessSubtitle');
+            const authTitle = document.getElementById('authBusinessTitle');
+            if (h) h.textContent = name;
+            if (sub) sub.textContent = tagline;
+            if (authTitle) authTitle.textContent = name;
+            document.title = name === DEFAULT_BUSINESS_NAME ? DEFAULT_BUSINESS_NAME : `${name} · ${DEFAULT_BUSINESS_NAME}`;
+        }
+
         function renderAll() {
+            renderBusinessHeader();
             renderHeaderRates();
             renderDashboard();
             renderInventory();
@@ -794,9 +894,9 @@
             document.getElementById('activeRateLabel').textContent = state.activeRate === 'euro' ? 'Bs/€' : 'Bs/$';
             document.getElementById('headerRateInput').value = getRateValue().toFixed(2);
             document.getElementById('invActiveRateText').textContent = getRateName();
-            document.getElementById('dashRateBcv').textContent = `Bs ${state.rates.bcv.toFixed(2)}`;
-            document.getElementById('dashRateUsdt').textContent = `Bs ${state.rates.usdt.toFixed(2)}`;
-            document.getElementById('dashRateEuro').textContent = `Bs ${state.rates.euro.toFixed(2)}`;
+            document.getElementById('dashRateBcv').textContent = `Bs ${Number(state.rates.bcv || 0).toFixed(2)}`;
+            document.getElementById('dashRateUsdt').textContent = `Bs ${Number(state.rates.usdt || 0).toFixed(2)}`;
+            document.getElementById('dashRateEuro').textContent = `Bs ${Number(state.rates.euro || 0).toFixed(2)}`;
         }
 
         function renderDashboard() {
@@ -1090,19 +1190,36 @@
             const d = state.debtors.find(x => x.id === debtorId); if (!d) return;
             const inst = d.installments.find(i => i.id === instId); if (!inst) return;
             const rt = d.rateType || state.activeRate;
-            const msg = `Hola *${d.name}*, te recuerdo amablemente tu cuota *#${inst.num}* por *${d.concept}*:\n\n💵 Monto: *${fmtUSD(inst.amount)}*\n💰 Equivalente: *${fmtBs(inst.amount, rt)}* (Tasa ${getRateName(rt)})\n📅 Fecha de cobro: *${formatDateES(inst.dueDate)}*\n\n¡Muchas gracias!`;
+            const biz = getBusinessName();
+            const msg = `Hola *${d.name}*, te saluda *${biz}* y te recuerda amablemente tu cuota *#${inst.num}* por *${d.concept}*:\n\n💵 Monto: *${fmtUSD(inst.amount)}*\n💰 Equivalente: *${fmtBs(inst.amount, rt)}* (Tasa ${getRateName(rt)})\n📅 Fecha de cobro: *${formatDateES(inst.dueDate)}*\n\n¡Muchas gracias!`;
             const phone = (d.phone || '').replace(/\D/g, '');
             window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
         function copyReceipt(movId) {
             const m = state.movements.find(x => x.id === movId); if (!m) return;
-            const text = `🧾 *COMPROBANTE DE VENTA*\n\n• Detalle: ${m.concept}\n• Fecha: ${formatDateES(m.date)}\n• Total USD: *${fmtUSD(m.amount)}*\n• Total Bs: *${fmtBs(m.amount, m.rateType || state.activeRate)}*\n\n¡Gracias por su compra!`;
+            const biz = getBusinessName();
+            const text = `🧾 *COMPROBANTE DE VENTA*\n*${biz}*\n\n• Detalle: ${m.concept}\n• Fecha: ${formatDateES(m.date)}\n• Total USD: *${fmtUSD(m.amount)}*\n• Total Bs: *${fmtBs(m.amount, m.rateType || state.activeRate)}*\n\n¡Gracias por su compra!`;
             const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
             showToast('Comprobante copiado para WhatsApp');
         }
 
+        function openBusinessNameModal() {
+            document.getElementById('quickBusinessName').value = getBusinessName();
+            document.getElementById('quickBusinessTagline').value = getBusinessTagline();
+            openModal('businessNameModal');
+            setTimeout(() => document.getElementById('quickBusinessName')?.focus(), 50);
+        }
+
+        function saveBusinessNameModal() {
+            state.businessName = document.getElementById('quickBusinessName').value.trim() || DEFAULT_BUSINESS_NAME;
+            state.businessTagline = document.getElementById('quickBusinessTagline').value.trim() || DEFAULT_BUSINESS_TAGLINE;
+            saveState(); renderBusinessHeader(); closeModal('businessNameModal'); showToast('Nombre del negocio actualizado');
+        }
+
         function openSettingsModal() {
+            document.getElementById('setBusinessName').value = getBusinessName();
+            document.getElementById('setBusinessTagline').value = getBusinessTagline();
             document.getElementById('setBcv').value = state.rates.bcv;
             document.getElementById('setUsdt').value = state.rates.usdt;
             document.getElementById('setEuro').value = state.rates.euro;
@@ -1110,10 +1227,12 @@
         }
 
         function saveSettingsRates() {
+            state.businessName = document.getElementById('setBusinessName').value.trim() || DEFAULT_BUSINESS_NAME;
+            state.businessTagline = document.getElementById('setBusinessTagline').value.trim() || DEFAULT_BUSINESS_TAGLINE;
             state.rates.bcv = parseFloat(document.getElementById('setBcv').value) || 51.50;
             state.rates.usdt = parseFloat(document.getElementById('setUsdt').value) || 58.20;
             state.rates.euro = parseFloat(document.getElementById('setEuro').value) || 54.10;
-            saveState(); renderAll(); closeModal('settingsModal'); showToast('Tasas actualizadas');
+            saveState(); renderAll(); closeModal('settingsModal'); showToast('Ajustes guardados');
         }
 
         function exportDataJSON() {
@@ -1128,7 +1247,12 @@
             reader.onload = (e) => {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (parsed.rates && parsed.products) { state = parsed; saveState(); renderAll(); closeModal('settingsModal'); showToast('Datos importados con éxito'); }
+                    if (parsed.rates && parsed.products) {
+                        if (typeof parsed.businessName !== 'string' || !parsed.businessName.trim()) parsed.businessName = getBusinessName();
+                        if (typeof parsed.businessTagline !== 'string' || !parsed.businessTagline.trim()) parsed.businessTagline = getBusinessTagline();
+                        state = parsed;
+                        saveState(); renderAll(); closeModal('settingsModal'); showToast('Datos importados con éxito');
+                    }
                 } catch (err) { showToast('Archivo JSON inválido', true); }
             };
             reader.readAsText(file);
@@ -1211,9 +1335,10 @@
         }
     </script>
 
-    <div id="firebaseBar" class="hidden fixed bottom-20 md:bottom-4 right-3 z-30 bg-slate-900 text-white px-3 py-2 rounded-xl text-xs shadow-lg flex items-center gap-2">
-        <span id="cloudStatus">Nube: desconectado</span>
-        <button type="button" onclick="window.cloudAuth.logout()" class="bg-rose-600 hover:bg-rose-700 px-2 py-1 rounded-lg font-bold">Salir</button>
+    <div id="firebaseBar" class="hidden fixed bottom-20 md:bottom-4 right-3 z-30 bg-slate-900/95 backdrop-blur text-white px-3 py-2 rounded-xl text-xs shadow-lg flex items-center gap-2 max-w-[calc(100vw-1.5rem)]">
+        <i id="cloudIcon" class="fa-solid fa-cloud text-emerald-400 shrink-0"></i>
+        <span id="cloudStatus" class="truncate">Nube: desconectado</span>
+        <button id="cloudActionBtn" type="button" onclick="window.cloudAuth.logout()" class="bg-rose-600 hover:bg-rose-700 px-2.5 py-1 rounded-lg font-bold shrink-0 transition">Salir</button>
     </div>
 
     <script type="module">
@@ -1221,9 +1346,13 @@
         import {
             getAuth, onAuthStateChanged, signInWithEmailAndPassword,
             createUserWithEmailAndPassword, GoogleAuthProvider,
-            signInWithPopup, signInWithRedirect, signOut
+            signInWithPopup, signInWithRedirect, getRedirectResult,
+            setPersistence, browserLocalPersistence, sendPasswordResetEmail, signOut
         } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+        const DEFAULT_ACCOUNT = "Evilickyt@gmail.com";
+        const LOCAL_MODE_KEY = "gestion_financiera_local_mode";
 
         const app = initializeApp({
             apiKey: "AIzaSyDe-nzZq5P9AKw1hCbU9UiPY1W0xRl9yXg",
@@ -1238,46 +1367,239 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         const googleProvider = new GoogleAuthProvider();
-        let uid = null, pausado = false;
+        googleProvider.setCustomParameters({
+            prompt: "select_account",
+            login_hint: DEFAULT_ACCOUNT
+        });
 
-        const val = (id) => document.getElementById(id).value.trim();
-        const showErr = (e) => alert(`${e.code || "error"}: ${e.message}`);
+        // Guardar sesión localmente para no pedir login cada vez
+        setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+        // Detectar WebView integrado de Android donde Google bloquea OAuth
+        const isAndroidWebView = /;\s*wv\)/.test(navigator.userAgent) ||
+            (/\bAndroid\b/.test(navigator.userAgent) && /\bVersion\/\d/.test(navigator.userAgent) && !/\bChrome\//.test(navigator.userAgent));
+        if (isAndroidWebView) {
+            document.getElementById("webViewHint")?.classList.remove("hidden");
+        }
+
+        let uid = null;
+        let pausado = false;
+        let syncTimer = null;
+        let localMode = sessionStorage.getItem(LOCAL_MODE_KEY) === "1";
+
+        const val = (id) => (document.getElementById(id)?.value || "").trim();
+        const setGateMessage = (msg, isError = false) => {
+            const errBox = document.getElementById("gateError");
+            const status = document.getElementById("gateStatus");
+            if (isError) {
+                if (errBox) {
+                    errBox.textContent = msg;
+                    errBox.classList.remove("hidden");
+                }
+            } else {
+                if (errBox) errBox.classList.add("hidden");
+                if (status) status.textContent = msg;
+            }
+        };
+
+        const setLoading = (busy, label = "") => {
+            ["btnGoogle", "btnLogin", "btnRegister"].forEach((id) => {
+                const btn = document.getElementById(id);
+                if (btn) btn.disabled = busy;
+            });
+            if (busy && label) setGateMessage(label, false);
+        };
+
+        const formatAuthError = (e) => {
+            const code = e?.code || "";
+            switch (code) {
+                case "auth/operation-not-allowed":
+                    return "El inicio con Google aún no está activado en Firebase Console. Ve a Authentication → Sign-in method → Google → Habilitar y guarda los cambios.";
+                case "auth/unauthorized-domain":
+                    return `Este dominio (${location.hostname || "actual"}) no está autorizado en Firebase. Agrégalo en Authentication → Settings → Authorized domains.`;
+                case "auth/popup-closed-by-user":
+                    return "Se cerró la ventana de Google antes de completar el inicio de sesión.";
+                case "auth/cancelled-popup-request":
+                    return "Se canceló la solicitud anterior. Intenta nuevamente.";
+                case "auth/popup-blocked":
+                    return "El navegador bloqueó la ventana emergente. Redirigiendo a Google…";
+                case "auth/invalid-email":
+                    return "El correo electrónico no tiene un formato válido.";
+                case "auth/missing-password":
+                    return "Ingresa tu contraseña para continuar.";
+                case "auth/invalid-credential":
+                case "auth/wrong-password":
+                case "auth/user-not-found":
+                    return "Correo o contraseña incorrectos. Si es tu primera vez, pulsa «Crear cuenta» o «Continuar con Google».";
+                case "auth/email-already-in-use":
+                    return "Ese correo ya está registrado. Pulsa «Entrar» o inicia sesión con Google.";
+                case "auth/weak-password":
+                    return "La contraseña debe tener al menos 6 caracteres.";
+                case "auth/network-request-failed":
+                    return "Sin conexión con el servidor. Verifica tu internet o usa «Modo local».";
+                case "auth/too-many-requests":
+                    return "Demasiados intentos seguidos. Espera unos minutos e intenta de nuevo.";
+                default:
+                    return `${code ? code + ": " : ""}${e?.message || "Error al iniciar sesión."}`;
+            }
+        };
+
+        const showErr = (e) => setGateMessage(formatAuthError(e), true);
+
+        const updateBarUI = (user) => {
+            const gate = document.getElementById("authGate");
+            const bar = document.getElementById("firebaseBar");
+            const status = document.getElementById("cloudStatus");
+            const icon = document.getElementById("cloudIcon");
+            const actionBtn = document.getElementById("cloudActionBtn");
+
+            if (user) {
+                gate?.classList.add("hidden");
+                bar?.classList.remove("hidden");
+                const label = user.displayName || user.email || "activa";
+                if (status) status.textContent = "Nube: " + label;
+                if (icon) icon.className = "fa-solid fa-cloud text-emerald-400 shrink-0";
+                if (actionBtn) {
+                    actionBtn.textContent = "Salir";
+                    actionBtn.className = "bg-rose-600 hover:bg-rose-700 px-2.5 py-1 rounded-lg font-bold shrink-0 transition";
+                    actionBtn.onclick = () => window.cloudAuth.logout();
+                }
+            } else if (localMode) {
+                gate?.classList.add("hidden");
+                bar?.classList.remove("hidden");
+                if (status) status.textContent = "Modo local (sin nube)";
+                if (icon) icon.className = "fa-solid fa-mobile-screen-button text-amber-400 shrink-0";
+                if (actionBtn) {
+                    actionBtn.textContent = "Conectar";
+                    actionBtn.className = "bg-brand-600 hover:bg-brand-700 px-2.5 py-1 rounded-lg font-bold shrink-0 transition";
+                    actionBtn.onclick = () => window.cloudAuth.openGate();
+                }
+            } else {
+                gate?.classList.remove("hidden");
+                bar?.classList.add("hidden");
+                if (status) status.textContent = "Nube: desconectado";
+            }
+        };
 
         window.cloudAuth = {
-            login: () => signInWithEmailAndPassword(auth, val("authEmail"), val("authPass")).catch(showErr),
-            register: () => createUserWithEmailAndPassword(auth, val("authEmail"), val("authPass")).catch(showErr),
-            google: () => signInWithPopup(auth, googleProvider).catch(async (e) => {
-                if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
-                    await signInWithRedirect(auth, googleProvider);
-                } else {
+            login: async () => {
+                setGateMessage("Iniciando sesión…", false);
+                setLoading(true);
+                try {
+                    localMode = false;
+                    sessionStorage.removeItem(LOCAL_MODE_KEY);
+                    await signInWithEmailAndPassword(auth, val("authEmail"), val("authPass"));
+                } catch (e) {
+                    showErr(e);
+                } finally {
+                    setLoading(false);
+                }
+            },
+            register: async () => {
+                setGateMessage("Creando cuenta…", false);
+                setLoading(true);
+                try {
+                    localMode = false;
+                    sessionStorage.removeItem(LOCAL_MODE_KEY);
+                    await createUserWithEmailAndPassword(auth, val("authEmail"), val("authPass"));
+                } catch (e) {
+                    showErr(e);
+                } finally {
+                    setLoading(false);
+                }
+            },
+            google: async () => {
+                if (isAndroidWebView) {
+                    setGateMessage("Para iniciar sesión con Google, abre esta app desde Google Chrome (los navegadores integrados bloquean Google OAuth).", true);
+                    return;
+                }
+                setGateMessage("Conectando con Google…", false);
+                setLoading(true);
+                try {
+                    localMode = false;
+                    sessionStorage.removeItem(LOCAL_MODE_KEY);
+                    await signInWithPopup(auth, googleProvider);
+                } catch (e) {
+                    const fallbackCodes = new Set([
+                        "auth/popup-blocked",
+                        "auth/operation-not-supported-in-this-environment",
+                        "auth/web-storage-unsupported"
+                    ]);
+                    if (fallbackCodes.has(e?.code)) {
+                        setGateMessage("Redirigiendo a Google para verificar tu cuenta…", false);
+                        try {
+                            await signInWithRedirect(auth, googleProvider);
+                        } catch (redirectErr) {
+                            showErr(redirectErr);
+                            setLoading(false);
+                        }
+                        return;
+                    }
+                    showErr(e);
+                } finally {
+                    setLoading(false);
+                }
+            },
+            resetPassword: async () => {
+                const email = val("authEmail");
+                if (!email) {
+                    setGateMessage("Escribe tu correo arriba para enviarte el enlace de recuperación.", true);
+                    return;
+                }
+                try {
+                    await sendPasswordResetEmail(auth, email);
+                    setGateMessage(`Enviamos un correo de recuperación a ${email}.`, false);
+                    document.getElementById("gateError")?.classList.add("hidden");
+                } catch (e) {
                     showErr(e);
                 }
-            }),
+            },
+            useLocal: () => {
+                localMode = true;
+                sessionStorage.setItem(LOCAL_MODE_KEY, "1");
+                updateBarUI(null);
+                if (typeof showToast === "function") showToast("Usando modo local en este dispositivo");
+            },
+            openGate: () => {
+                localMode = false;
+                sessionStorage.removeItem(LOCAL_MODE_KEY);
+                setGateMessage("Inicia sesión para sincronizar tu negocio en la nube", false);
+                updateBarUI(null);
+            },
             logout: () => signOut(auth).catch(showErr)
         };
+
+        // Procesar resultado si el usuario volvió desde signInWithRedirect (Google)
+        getRedirectResult(auth)
+            .then((result) => {
+                if (result?.user) {
+                    setGateMessage("Sesión de Google iniciada correctamente.", false);
+                }
+            })
+            .catch((e) => {
+                if (e?.code) showErr(e);
+            });
 
         const guardarOriginal = window.saveState;
         window.saveState = function () {
             if (typeof guardarOriginal === "function") guardarOriginal();
             if (!uid || pausado || typeof state === "undefined") return;
-            setDoc(doc(db, "users", uid, "finance", "state"), { state, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+            clearTimeout(syncTimer);
+            syncTimer = setTimeout(() => {
+                if (!uid || pausado) return;
+                setDoc(doc(db, "users", uid, "finance", "state"), { state, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+            }, 400);
         };
 
         onAuthStateChanged(auth, async (user) => {
             uid = user ? user.uid : null;
-            const gate = document.getElementById("authGate");
-            const bar = document.getElementById("firebaseBar");
-            document.getElementById("cloudStatus").textContent = user ? "Nube: " + (user.email || "activa") : "Nube: desconectado";
-
-            if (!user) {
-                gate?.classList.remove("hidden");
-                bar?.classList.add("hidden");
-                return;
+            if (user) {
+                localMode = false;
+                sessionStorage.removeItem(LOCAL_MODE_KEY);
             }
+            updateBarUI(user);
 
-            gate?.classList.add("hidden");
-            bar?.classList.remove("hidden");
-            if (typeof state === "undefined") return;
+            if (!user || typeof state === "undefined") return;
 
             pausado = true;
             try {
@@ -1285,6 +1607,12 @@
                 const snap = await getDoc(ref);
                 if (snap.exists() && snap.data().state) {
                     const remote = snap.data().state;
+                    if (typeof remote.businessName === "string" && remote.businessName.trim()) {
+                        state.businessName = remote.businessName.trim();
+                    }
+                    if (typeof remote.businessTagline === "string" && remote.businessTagline.trim()) {
+                        state.businessTagline = remote.businessTagline.trim();
+                    }
                     state.activeRate = remote.activeRate ?? state.activeRate;
                     state.rates = remote.rates ?? state.rates;
                     state.products = Array.isArray(remote.products) ? remote.products : state.products;
@@ -1295,7 +1623,12 @@
                 } else {
                     await setDoc(ref, { state, updatedAt: Date.now() }, { merge: true });
                 }
-            } finally { pausado = false; }
+            } catch (e) {
+                console.warn("No se pudo sincronizar con Firestore:", e);
+                if (typeof showToast === "function") showToast("Conectado, pero sin permisos de lectura en la nube", true);
+            } finally {
+                pausado = false;
+            }
         });
     </script>
 </body>
