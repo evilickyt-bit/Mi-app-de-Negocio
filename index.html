@@ -143,8 +143,14 @@
                     <!-- Campo editable de la tasa activa -->
                     <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shrink-0">
                         <span id="activeRateLabel" class="text-[11px] font-bold text-slate-500">Bs/$</span>
-                        <input type="number" id="headerRateInput" step="0.01" min="0.01" class="w-20 text-right text-xs font-extrabold text-slate-900 focus:outline-none">
+                        <input type="number" id="headerRateInput" step="0.01" min="0.01" class="w-24 text-right text-xs font-extrabold text-slate-900 focus:outline-none">
                     </div>
+
+                    <!-- Botón actualizar tasas oficiales BCV/EUR -->
+                    <button id="btnSyncBcv" type="button" onclick="syncBcvRates({ force: true })" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shrink-0 transition" title="Actualizar Dólar y Euro oficial desde BCV">
+                        <i id="syncBcvIcon" class="fa-solid fa-arrows-rotate"></i>
+                        <span class="hidden sm:inline">Actualizar</span>
+                    </button>
 
                     <!-- Enlace directo a BCV oficial -->
                     <a href="https://www.bcv.org.ve/" target="_blank" rel="noopener noreferrer" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shrink-0 transition" title="Abrir página oficial del Banco Central de Venezuela">
@@ -186,18 +192,30 @@
         <section id="tab-inicio" class="tab-content space-y-5">
             
             <!-- Resumen de las 3 Tasas -->
-            <div class="grid grid-cols-3 gap-2 sm:gap-3">
-                <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase">BCV Oficial</p>
-                    <p id="dashRateBcv" class="text-xs sm:text-sm font-extrabold text-brand-700 mt-0.5">Bs 0,00</p>
+            <div class="space-y-1.5">
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">BCV Oficial</p>
+                        <p id="dashRateBcv" class="text-xs sm:text-sm font-extrabold text-brand-700 mt-0.5">Bs 0,00</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Binance USDT</p>
+                        <p id="dashRateUsdt" class="text-xs sm:text-sm font-extrabold text-amber-600 mt-0.5">Bs 0,00</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Euro BCV</p>
+                        <p id="dashRateEuro" class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-0.5">Bs 0,00</p>
+                    </div>
                 </div>
-                <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase">Binance USDT</p>
-                    <p id="dashRateUsdt" class="text-xs sm:text-sm font-extrabold text-amber-600 mt-0.5">Bs 0,00</p>
-                </div>
-                <div class="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 text-center shadow-sm">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase">Euro BCV</p>
-                    <p id="dashRateEuro" class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-0.5">Bs 0,00</p>
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <p id="bcvSyncMeta" class="text-[11px] font-medium text-slate-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-dot text-emerald-500 text-[9px]"></i>
+                        <span>Tasas listas · BCV y EUR</span>
+                    </p>
+                    <button id="btnDashSyncBcv" type="button" onclick="syncBcvRates({ force: true })" class="text-[11px] font-bold text-brand-700 hover:text-brand-800 flex items-center gap-1 transition">
+                        <i id="dashSyncBcvIcon" class="fa-solid fa-arrows-rotate text-[10px]"></i>
+                        <span>Actualizar BCV/EUR</span>
+                    </button>
                 </div>
             </div>
 
@@ -672,7 +690,16 @@
                     <label class="block text-xs font-bold text-slate-600 mb-1">Euro BCV Oficial (Bs/€)</label>
                     <input type="number" id="setEuro" step="0.01" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold">
                 </div>
-                <button onclick="saveSettingsRates()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Ajustes</button>
+                <label class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5 cursor-pointer">
+                    <span class="text-xs font-bold text-emerald-900">Auto-actualizar BCV/EUR 24/7</span>
+                    <input type="checkbox" id="setAutoBcv" class="w-4 h-4 accent-emerald-600">
+                </label>
+                <div class="grid grid-cols-1 gap-2">
+                    <button type="button" onclick="syncBcvRates({ force: true })" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-arrows-rotate"></i> Traer tasas oficiales BCV ahora
+                    </button>
+                    <button onclick="saveSettingsRates()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-2.5 rounded-xl text-sm">Guardar Ajustes</button>
+                </div>
             </div>
 
             <div class="border-t border-slate-200 pt-4 space-y-2">
@@ -759,8 +786,10 @@
             return {
                 businessName: DEFAULT_BUSINESS_NAME,
                 businessTagline: DEFAULT_BUSINESS_TAGLINE,
+                autoSyncBcv: true,
+                ratesMeta: { source: 'bcv.org.ve', fechaValor: 'Lunes, 28 Diciembre 2026', updatedAt: null },
                 activeRate: 'bcv',
-                rates: { bcv: 51.50, usdt: 58.20, euro: 54.10 },
+                rates: { bcv: 949.22, usdt: 1098.09, euro: 1012.83 },
                 products: [
                     { id: 'p1', name: 'Camisa Oversize Azul', category: 'Ropa', stock: 8, cost: 8.00, price: 18.00 },
                     { id: 'p2', name: 'Zapatos Deportivos Runner', category: 'Zapatos', stock: 3, cost: 22.00, price: 42.00 },
@@ -768,8 +797,8 @@
                     { id: 'p4', name: 'Reloj Cronógrafo Acero', category: 'Relojes', stock: 2, cost: 15.00, price: 32.00 }
                 ],
                 movements: [
-                    { id: 'm1', type: 'venta', date: today, concept: '1x Camisa Oversize Azul', category: 'Venta', amount: 18.00, profit: 10.00, rateType: 'bcv', rateValue: 51.50 },
-                    { id: 'm2', type: 'salida', date: today, concept: 'Pago de delivery y bolsas', category: 'Delivery', amount: 4.50, profit: 0, rateType: 'bcv', rateValue: 51.50 }
+                    { id: 'm1', type: 'venta', date: today, concept: '1x Camisa Oversize Azul', category: 'Venta', amount: 18.00, profit: 10.00, rateType: 'bcv', rateValue: 949.22 },
+                    { id: 'm2', type: 'salida', date: today, concept: 'Pago de delivery y bolsas', category: 'Delivery', amount: 4.50, profit: 0, rateType: 'bcv', rateValue: 949.22 }
                 ],
                 debtors: [
                     {
@@ -804,6 +833,8 @@
                     if (parsed && typeof parsed === 'object') {
                         if (typeof parsed.businessName !== 'string' || !parsed.businessName.trim()) parsed.businessName = DEFAULT_BUSINESS_NAME;
                         if (typeof parsed.businessTagline !== 'string' || !parsed.businessTagline.trim()) parsed.businessTagline = DEFAULT_BUSINESS_TAGLINE;
+                        if (typeof parsed.autoSyncBcv !== 'boolean') parsed.autoSyncBcv = true;
+                        if (!parsed.ratesMeta || typeof parsed.ratesMeta !== 'object') parsed.ratesMeta = null;
                         return parsed;
                     }
                 }
@@ -884,6 +915,26 @@
             renderDebtors();
         }
 
+        function renderBcvMeta() {
+            const el = document.getElementById('bcvSyncMeta');
+            if (!el) return;
+            const meta = state.ratesMeta;
+            let text = 'Tasas listas · BCV y EUR';
+            let dotClass = 'fa-solid fa-circle-dot text-slate-400 text-[9px]';
+            if (meta && meta.source === 'manual') {
+                text = 'Editado manualmente · pulsa Actualizar para traer BCV';
+                dotClass = 'fa-solid fa-circle-dot text-amber-500 text-[9px]';
+            } else if (meta && meta.source === 'bcv.org.ve') {
+                text = `BCV oficial${meta.fechaValor ? ' · ' + meta.fechaValor : ''}`;
+                dotClass = 'fa-solid fa-circle-dot text-emerald-500 text-[9px]';
+            } else if (meta && meta.source === 'dolarapi') {
+                text = `Respaldo DolarApi${meta.fechaValor ? ' · ' + meta.fechaValor : ''}`;
+                dotClass = 'fa-solid fa-circle-dot text-sky-500 text-[9px]';
+            }
+            el.innerHTML = `<i class="${dotClass}"></i><span></span>`;
+            el.querySelector('span').textContent = text;
+        }
+
         function renderHeaderRates() {
             document.querySelectorAll('.rate-pill').forEach(pill => {
                 const active = pill.dataset.rateType === state.activeRate;
@@ -897,6 +948,7 @@
             document.getElementById('dashRateBcv').textContent = `Bs ${Number(state.rates.bcv || 0).toFixed(2)}`;
             document.getElementById('dashRateUsdt').textContent = `Bs ${Number(state.rates.usdt || 0).toFixed(2)}`;
             document.getElementById('dashRateEuro').textContent = `Bs ${Number(state.rates.euro || 0).toFixed(2)}`;
+            renderBcvMeta();
         }
 
         function renderDashboard() {
@@ -1217,21 +1269,126 @@
             saveState(); renderBusinessHeader(); closeModal('businessNameModal'); showToast('Nombre del negocio actualizado');
         }
 
+        let bcvSyncing = false;
+        let lastBcvAttemptAt = 0;
+
+        function setBcvSpinning(spinning) {
+            const btn = document.getElementById('btnSyncBcv');
+            const icon = document.getElementById('syncBcvIcon');
+            const dashIcon = document.getElementById('dashSyncBcvIcon');
+            if (btn) btn.disabled = spinning;
+            if (icon) icon.classList.toggle('fa-spin', spinning);
+            if (dashIcon) dashIcon.classList.toggle('fa-spin', spinning);
+        }
+
+        async function fetchJsonWithTimeout(url, timeoutMs = 8000) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return await res.json();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function syncBcvRates({ silent = false, force = false } = {}) {
+            if (bcvSyncing) return;
+            if (!force && state.autoSyncBcv === false) return;
+            bcvSyncing = true;
+            lastBcvAttemptAt = Date.now();
+            setBcvSpinning(true);
+
+            try {
+                let usd = 0, eur = 0, fechaValor = '', source = '';
+
+                // 1) Fuente principal: tasas-bcv.json actualizado 24/7 desde bcv.org.ve (sin CORS)
+                try {
+                    const local = await fetchJsonWithTimeout(`./tasas-bcv.json?t=${Date.now()}`, 6000);
+                    const u = Number(local?.usd);
+                    const e = Number(local?.eur);
+                    if (u > 0 && e > 0) {
+                        usd = Math.round(u * 100) / 100;
+                        eur = Math.round(e * 100) / 100;
+                        fechaValor = local.fechaValor || local.fechaValorISO || '';
+                        source = 'bcv.org.ve';
+                    }
+                } catch (_) {
+                    // Continuar con respaldo en vivo
+                }
+
+                // 2) Respaldo en vivo 24/7 (CORS abierto): ve.dolarapi.com oficial
+                if (!usd || !eur) {
+                    const [usdData, eurData] = await Promise.all([
+                        fetchJsonWithTimeout('https://ve.dolarapi.com/v1/dolares/oficial', 8000),
+                        fetchJsonWithTimeout('https://ve.dolarapi.com/v1/euros/oficial', 8000)
+                    ]);
+                    const u = Number(usdData?.promedio);
+                    const e = Number(eurData?.promedio);
+                    if (u > 0 && e > 0) {
+                        usd = Math.round(u * 100) / 100;
+                        eur = Math.round(e * 100) / 100;
+                        const rawDate = (usdData?.fechaActualizacion || eurData?.fechaActualizacion || '').slice(0, 10);
+                        fechaValor = rawDate ? formatDateES(rawDate) : '';
+                        source = 'dolarapi';
+                    }
+                }
+
+                if (!usd || !eur) throw new Error('No se pudieron obtener tasas válidas');
+
+                const changed = Number(state.rates.bcv) !== usd || Number(state.rates.euro) !== eur;
+                state.rates.bcv = usd;
+                state.rates.euro = eur;
+                state.ratesMeta = { source, fechaValor, updatedAt: Date.now() };
+                saveState();
+                renderAll();
+
+                // Refrescar inputs si el modal de ajustes está abierto
+                const setBcvEl = document.getElementById('setBcv');
+                const setEuroEl = document.getElementById('setEuro');
+                if (setBcvEl && document.getElementById('settingsModal') && !document.getElementById('settingsModal').classList.contains('hidden')) {
+                    setBcvEl.value = usd;
+                    if (setEuroEl) setEuroEl.value = eur;
+                }
+
+                if (!silent || changed) {
+                    showToast(`BCV: Bs ${usd.toFixed(2)} · EUR: Bs ${eur.toFixed(2)}`);
+                }
+            } catch (err) {
+                console.warn('No se pudo actualizar tasas BCV:', err);
+                if (!silent) showToast('Sin conexión con BCV; manteniendo últimas tasas', true);
+            } finally {
+                bcvSyncing = false;
+                setBcvSpinning(false);
+            }
+        }
+
         function openSettingsModal() {
             document.getElementById('setBusinessName').value = getBusinessName();
             document.getElementById('setBusinessTagline').value = getBusinessTagline();
             document.getElementById('setBcv').value = state.rates.bcv;
             document.getElementById('setUsdt').value = state.rates.usdt;
             document.getElementById('setEuro').value = state.rates.euro;
+            const autoEl = document.getElementById('setAutoBcv');
+            if (autoEl) autoEl.checked = state.autoSyncBcv !== false;
             openModal('settingsModal');
         }
 
         function saveSettingsRates() {
             state.businessName = document.getElementById('setBusinessName').value.trim() || DEFAULT_BUSINESS_NAME;
             state.businessTagline = document.getElementById('setBusinessTagline').value.trim() || DEFAULT_BUSINESS_TAGLINE;
-            state.rates.bcv = parseFloat(document.getElementById('setBcv').value) || 51.50;
-            state.rates.usdt = parseFloat(document.getElementById('setUsdt').value) || 58.20;
-            state.rates.euro = parseFloat(document.getElementById('setEuro').value) || 54.10;
+            const newBcv = parseFloat(document.getElementById('setBcv').value) || 949.22;
+            const newUsdt = parseFloat(document.getElementById('setUsdt').value) || 1098.09;
+            const newEuro = parseFloat(document.getElementById('setEuro').value) || 1012.83;
+            if (newBcv !== Number(state.rates.bcv) || newEuro !== Number(state.rates.euro)) {
+                state.ratesMeta = { source: 'manual', fechaValor: '', updatedAt: Date.now() };
+            }
+            state.rates.bcv = newBcv;
+            state.rates.usdt = newUsdt;
+            state.rates.euro = newEuro;
+            const autoEl = document.getElementById('setAutoBcv');
+            if (autoEl) state.autoSyncBcv = autoEl.checked;
             saveState(); renderAll(); closeModal('settingsModal'); showToast('Ajustes guardados');
         }
 
@@ -1250,6 +1407,8 @@
                     if (parsed.rates && parsed.products) {
                         if (typeof parsed.businessName !== 'string' || !parsed.businessName.trim()) parsed.businessName = getBusinessName();
                         if (typeof parsed.businessTagline !== 'string' || !parsed.businessTagline.trim()) parsed.businessTagline = getBusinessTagline();
+                        if (typeof parsed.autoSyncBcv !== 'boolean') parsed.autoSyncBcv = true;
+                        if (!parsed.ratesMeta || typeof parsed.ratesMeta !== 'object') parsed.ratesMeta = null;
                         state = parsed;
                         saveState(); renderAll(); closeModal('settingsModal'); showToast('Datos importados con éxito');
                     }
@@ -1265,7 +1424,14 @@
             document.querySelectorAll('.rate-pill').forEach(pill => pill.addEventListener('click', () => { state.activeRate = pill.dataset.rateType; saveState(); renderAll(); }));
             document.getElementById('headerRateInput').addEventListener('input', (e) => {
                 const v = parseFloat(e.target.value);
-                if (!isNaN(v) && v > 0) { state.rates[state.activeRate] = v; saveState(); renderDashboard(); renderInventory(); renderMovements(); renderDebtors(); }
+                if (!isNaN(v) && v > 0) {
+                    state.rates[state.activeRate] = v;
+                    if (state.activeRate === 'bcv' || state.activeRate === 'euro') {
+                        state.ratesMeta = { source: 'manual', fechaValor: '', updatedAt: Date.now() };
+                        renderBcvMeta();
+                    }
+                    saveState(); renderDashboard(); renderInventory(); renderMovements(); renderDebtors();
+                }
             });
             document.getElementById('invSearchInput').addEventListener('input', renderInventory);
             document.getElementById('invCategoryFilter').addEventListener('change', renderInventory);
@@ -1326,6 +1492,15 @@
             });
 
             renderAll();
+
+            // Auto-actualizar tasas oficiales BCV/EUR al abrir, cada 30 min y al volver a la pestaña
+            syncBcvRates({ silent: true, force: false });
+            setInterval(() => syncBcvRates({ silent: true, force: false }), 30 * 60 * 1000);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && (Date.now() - lastBcvAttemptAt) > 10 * 60 * 1000) {
+                    syncBcvRates({ silent: true, force: false });
+                }
+            });
         });
     </script>
 
@@ -1613,6 +1788,12 @@
                     if (typeof remote.businessTagline === "string" && remote.businessTagline.trim()) {
                         state.businessTagline = remote.businessTagline.trim();
                     }
+                    if (typeof remote.autoSyncBcv === "boolean") {
+                        state.autoSyncBcv = remote.autoSyncBcv;
+                    }
+                    if (remote.ratesMeta && typeof remote.ratesMeta === "object") {
+                        state.ratesMeta = remote.ratesMeta;
+                    }
                     state.activeRate = remote.activeRate ?? state.activeRate;
                     state.rates = remote.rates ?? state.rates;
                     state.products = Array.isArray(remote.products) ? remote.products : state.products;
@@ -1628,6 +1809,9 @@
                 if (typeof showToast === "function") showToast("Conectado, pero sin permisos de lectura en la nube", true);
             } finally {
                 pausado = false;
+                if (typeof syncBcvRates === "function" && state.autoSyncBcv !== false) {
+                    syncBcvRates({ silent: true, force: false });
+                }
             }
         });
     </script>
